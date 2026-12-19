@@ -1,0 +1,79 @@
+{
+  "started": "2026-12-19T11:10:54.034965426Z",
+  "seconds": 1691.43043719,
+  "events": {
+    "connect": 73786,
+    "exec": 43290,
+    "exit": 49579,
+    "fork": 48582,
+    "open": 592,
+    "syscall": 6888
+  },
+  "events_total": 222717,
+  "kernel_emitted": {
+    "connect": 73786,
+    "exec": 43290,
+    "exit": 49579,
+    "fork": 48582,
+    "open": 592,
+    "syscall": 6888
+  },
+  "kernel_dropped": 0,
+  "rule_evaluations": 1953118,
+  "rule_eval_errors": 0,
+  "alerts": {
+    "NJ-CRD-001": 42,
+    "NJ-NET-001": 23,
+    "NJ-WEB-001": 21
+  },
+  "suppressed": {
+    "NJ-CRD-001": 42,
+    "NJ-NET-001": 61,
+    "NJ-WEB-001": 16779
+  },
+  "proc_table": 251,
+  "agent_cpu_seconds": 28.59,
+  "agent_cpu_percent_of_one_core": 1.6902852976618428,
+  "agent_rss_mb": 23.640625,
+  "probes": [
+    "sched_process_exec",
+    "sched_process_fork",
+    "sched_process_exit",
+    "sys_enter_execve",
+    "sys_enter_execveat",
+    "security_file_open",
+    "sys_enter_connect",
+    "sys_exit_connect",
+    "sys_enter_dup2",
+    "sys_enter_dup3",
+    "sys_enter_ptrace",
+    "sys_enter_process_vm_writev",
+    "sys_enter_rename",
+    "sys_enter_renameat",
+    "sys_enter_renameat2",
+    "sys_enter_mount",
+    "sys_enter_fsopen",
+    "sys_enter_move_mount",
+    "sys_enter_setns",
+    "sys_enter_unshare",
+    "sys_enter_init_module",
+    "sys_enter_finit_module",
+    "sys_enter_memfd_create",
+    "sys_enter_socket",
+    "sys_enter_bpf",
+    "sys_enter_open_by_handle_at",
+    "sys_enter_pivot_root",
+    "sys_enter_chroot"
+  ],
+  "bpf_prog_ids": {
+    "enter_connect": 5067,
+    "enter_dup2": 5068,
+    "enter_dup3": 5069,
+    "enter_execve": 5070,
+    "exit_connect": 5088,
+    "handle_exec": 5089,
+    "handle_exit": 5090,
+    "handle_fork": 5091,
+    "on_file_open": 5092
+  }
+}

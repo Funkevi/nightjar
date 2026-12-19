@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build (uses the checked-in eBPF object)
+        run: CGO_ENABLED=0 go build -trimpath -o bin/nightjar ./cmd/nightjar
+      - name: Vet
+        run: go vet ./...
+      - name: Unit tests
+        run: go test ./...
+      - name: Lint rules
+        run: ./bin/nightjar lint -rules rules
+
+  bpf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: sudo apt-get update -q && sudo apt-get install -y -q clang llvm libbpf-dev linux-tools-common "linux-tools-$(uname -r)"
+      - name: Compile the eBPF program against the runner kernel's BTF
+        run: |
+          bpftool btf dump file /sys/kernel/btf/vmlinux format c > bpf/vmlinux.h
+          clang -O2 -g -Wall -target bpf -D__TARGET_ARCH_x86 -I bpf -c bpf/nightjar.bpf.c -o /tmp/nightjar.bpf.o
+          llvm-objdump -h /tmp/nightjar.bpf.o | grep -c ' tracepoint\| fentry\| tp_btf' | xargs echo "program sections:"

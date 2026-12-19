@@ -1,0 +1,9 @@
+# build output
+/bin/
+# generated from the running kernel's BTF by `make vmlinux` (~7 MB)
+/bpf/vmlinux.h
+# Atomic Red Team checkout (fetched by eval/atomic.py)
+eval/.cache/
+# scratch
+*.tmp
+/tmp/

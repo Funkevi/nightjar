@@ -1,0 +1,2643 @@
+{
+  "reps": 5,
+  "seconds_per_run": 20,
+  "cpus": 12,
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "workloads": [
+    {
+      "workload": "exec (execve storm)",
+      "ops_s_without": 1028.28,
+      "ops_s_with": 953.38,
+      "throughput_change_pct": -7.28,
+      "events_per_s": 1719,
+      "agent_cpu_pct_one_core": 54.71,
+      "bpf_ns_per_invocation": 2292.7,
+      "kernel_drops": 0
+    },
+    {
+      "workload": "fork (fork+exit)",
+      "ops_s_without": 5190.74,
+      "ops_s_with": 4885.77,
+      "throughput_change_pct": -5.88,
+      "events_per_s": 9255,
+      "agent_cpu_pct_one_core": 15.09,
+      "bpf_ns_per_invocation": 2490.3,
+      "kernel_drops": 0
+    },
+    {
+      "workload": "open (open/close)",
+      "ops_s_without": 109694.82,
+      "ops_s_with": 97567.39,
+      "throughput_change_pct": -11.06,
+      "events_per_s": 7,
+      "agent_cpu_pct_one_core": 2.33,
+      "bpf_ns_per_invocation": 480.0,
+      "kernel_drops": 0
+    },
+    {
+      "workload": "sock (TCP connect)",
+      "ops_s_without": 2801.09,
+      "ops_s_with": 3058.54,
+      "throughput_change_pct": 9.19,
+      "events_per_s": 9,
+      "agent_cpu_pct_one_core": 2.84,
+      "bpf_ns_per_invocation": 639.6,
+      "kernel_drops": 0
+    }
+  ],
+  "programs": [
+    {
+      "program": "on_file_open",
+      "invocations": 24269917,
+      "avg_ns": 647.1
+    },
+    {
+      "program": "handle_fork",
+      "invocations": 647812,
+      "avg_ns": 3074.5
+    },
+    {
+      "program": "handle_exit",
+      "invocations": 647737,
+      "avg_ns": 3275.4
+    },
+    {
+      "program": "enter_dup2",
+      "invocations": 295352,
+      "avg_ns": 699.6
+    },
+    {
+      "program": "handle_exec",
+      "invocations": 84603,
+      "avg_ns": 12585.7
+    },
+    {
+      "program": "enter_execve",
+      "invocations": 50857,
+      "avg_ns": 2210.6
+    },
+    {
+      "program": "enter_execveat",
+      "invocations": 48510,
+      "avg_ns": 2175.8
+    },
+    {
+      "program": "enter_bpf",
+      "invocations": 6620,
+      "avg_ns": 77.3
+    },
+    {
+      "program": "enter_socket",
+      "invocations": 478,
+      "avg_ns": 361.9
+    },
+    {
+      "program": "enter_connect",
+      "invocations": 236,
+      "avg_ns": 2834.6
+    },
+    {
+      "program": "exit_connect",
+      "invocations": 236,
+      "avg_ns": 3840.7
+    },
+    {
+      "program": "enter_dup3",
+      "invocations": 2,
+      "avg_ns": 1299.5
+    },
+    {
+      "program": "enter_fsopen",
+      "invocations": 2,
+      "avg_ns": 3482.5
+    },
+    {
+      "program": "enter_mount",
+      "invocations": 2,
+      "avg_ns": 3293.5
+    },
+    {
+      "program": "enter_rename",
+      "invocations": 2,
+      "avg_ns": 3076.0
+    },
+    {
+      "program": "enter_memfd_create",
+      "invocations": 1,
+      "avg_ns": 3936.0
+    },
+    {
+      "program": "enter_renameat",
+      "invocations": 1,
+      "avg_ns": 1976.0
+    }
+  ],
+  "raw": {
+    "exec (execve storm)": {
+      "off": [
+        1636.39,
+        1028.28,
+        978.87,
+        1020.31,
+        1036.28
+      ],
+      "on": [
+        1115.03,
+        926.88,
+        953.38,
+        957.07,
+        944.29
+      ]
+    },
+    "fork (fork+exit)": {
+      "off": [
+        5837.99,
+        4091.24,
+        5232.83,
+        5190.74,
+        5154.74
+      ],
+      "on": [
+        5371.73,
+        4705.68,
+        4805.82,
+        4885.77,
+        4899.45
+      ]
+    },
+    "open (open/close)": {
+      "off": [
+        100717.91,
+        101362.66,
+        109949.3,
+        109694.82,
+        111273.53
+      ],
+      "on": [
+        99333.56,
+        97567.39,
+        93303.62,
+        97083.36,
+        97616.6
+      ]
+    },
+    "sock (TCP connect)": {
+      "off": [
+        2749.05,
+        2990.28,
+        2701.86,
+        2817.74,
+        2801.09
+      ],
+      "on": [
+        3075.47,
+        3098.79,
+        2941.16,
+        3004.63,
+        3058.54
+      ]
+    }
+  },
+  "agent_runs": [
+    {
+      "workload": "exec (execve storm)",
+      "rep": 0,
+      "agent_cpu_pct": 54.70717033643314,
+      "events": 39309,
+      "seconds": 21.185522718,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          23284,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          6553,
+          7
+        ],
+        "enter_dup2": [
+          43324742,
+          67009
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          21464587,
+          11312
+        ],
+        "enter_execveat": [
+          21080619,
+          11070
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          1349,
+          7
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          5461,
+          7
+        ],
+        "handle_exec": [
+          241088093,
+          19196
+        ],
+        "handle_exit": [
+          209079418,
+          34862
+        ],
+        "handle_fork": [
+          185970759,
+          34870
+        ],
+        "on_file_open": [
+          1084031220,
+          675820
+        ]
+      }
+    },
+    {
+      "workload": "fork (fork+exit)",
+      "rep": 0,
+      "agent_cpu_pct": 14.612275488885793,
+      "events": 215027,
+      "seconds": 21.146603774,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          25552,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          15930,
+          9
+        ],
+        "enter_dup2": [
+          29044,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          35244,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          6471,
+          12
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          14218,
+          9
+        ],
+        "handle_exec": [
+          128137,
+          31
+        ],
+        "handle_exit": [
+          238940298,
+          107472
+        ],
+        "handle_fork": [
+          233393287,
+          107479
+        ],
+        "on_file_open": [
+          855961,
+          1673
+        ]
+      }
+    },
+    {
+      "workload": "open (open/close)",
+      "rep": 0,
+      "agent_cpu_pct": 2.2955658929481357,
+      "events": 170,
+      "seconds": 26.572968429,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          48867,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          35802,
+          9
+        ],
+        "enter_dup2": [
+          181259,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          109818,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          9890,
+          10
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          49216,
+          9
+        ],
+        "handle_exec": [
+          181141,
+          31
+        ],
+        "handle_exit": [
+          150706,
+          34
+        ],
+        "handle_fork": [
+          98143,
+          34
+        ],
+        "on_file_open": [
+          2052970826,
+          4366077
+        ]
+      }
+    },
+    {
+      "workload": "sock (TCP connect)",
+      "rep": 0,
+      "agent_cpu_pct": 2.838728021975779,
+      "events": 183,
+      "seconds": 21.136227048,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          22750,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          82780,
+          21
+        ],
+        "enter_dup2": [
+          27628,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          33009,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          17806,
+          66
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          190936,
+          21
+        ],
+        "handle_exec": [
+          110723,
+          31
+        ],
+        "handle_exit": [
+          81317,
+          34
+        ],
+        "handle_fork": [
+          90139,
+          34
+        ],
+        "on_file_open": [
+          853842,
+          1659
+        ]
+      }
+    },
+    {
+      "workload": "exec (execve storm)",
+      "rep": 1,
+      "agent_cpu_pct": 54.65329347900626,
+      "events": 34166,
+      "seconds": 21.243001585,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          23050,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          7805,
+          7
+        ],
+        "enter_dup2": [
+          39052449,
+          55762
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          24094403,
+          9602
+        ],
+        "enter_execveat": [
+          20970853,
+          9031
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          2969,
+          8
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          6792,
+          7
+        ],
+        "handle_exec": [
+          223010649,
+          15908
+        ],
+        "handle_exit": [
+          165143449,
+          29021
+        ],
+        "handle_fork": [
+          155578138,
+          29027
+        ],
+        "on_file_open": [
+          1078028115,
+          560053
+        ]
+      }
+    },
+    {
+      "workload": "fork (fork+exit)",
+      "rep": 1,
+      "agent_cpu_pct": 15.535448771827339,
+      "events": 188387,
+      "seconds": 21.113004511,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          16628,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          18747,
+          9
+        ],
+        "enter_dup2": [
+          22803,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          38498,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          4800,
+          10
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          17442,
+          9
+        ],
+        "handle_exec": [
+          272447,
+          31
+        ],
+        "handle_exit": [
+          275170498,
+          94150
+        ],
+        "handle_fork": [
+          263383561,
+          94156
+        ],
+        "on_file_open": [
+          825429,
+          1667
+        ]
+      }
+    },
+    {
+      "workload": "open (open/close)",
+      "rep": 1,
+      "agent_cpu_pct": 2.330196777811943,
+      "events": 186,
+      "seconds": 25.748898364,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          17787,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          19927,
+          9
+        ],
+        "enter_dup2": [
+          26347,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          34604,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          6215,
+          10
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          56230,
+          9
+        ],
+        "handle_exec": [
+          228165,
+          31
+        ],
+        "handle_exit": [
+          206887,
+          34
+        ],
+        "handle_fork": [
+          141787,
+          34
+        ],
+        "on_file_open": [
+          2053248589,
+          4294922
+        ]
+      }
+    },
+    {
+      "workload": "sock (TCP connect)",
+      "rep": 1,
+      "agent_cpu_pct": 2.3669797061520543,
+      "events": 198,
+      "seconds": 21.123966492,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          27133,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          100619,
+          21
+        ],
+        "enter_dup2": [
+          24702,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          31503,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          18607,
+          66
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          101647,
+          21
+        ],
+        "handle_exec": [
+          117332,
+          31
+        ],
+        "handle_exit": [
+          77760,
+          34
+        ],
+        "handle_fork": [
+          91771,
+          34
+        ],
+        "on_file_open": [
+          960757,
+          1658
+        ]
+      }
+    },
+    {
+      "workload": "exec (execve storm)",
+      "rep": 2,
+      "agent_cpu_pct": 58.302853460232015,
+      "events": 36501,
+      "seconds": 21.23395214,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          42839,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          6033,
+          7
+        ],
+        "enter_dup2": [
+          37051136,
+          57343
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          23087072,
+          9668
+        ],
+        "enter_execveat": [
+          20838175,
+          9492
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          3920,
+          9
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          5946,
+          7
+        ],
+        "handle_exec": [
+          195517430,
+          16347
+        ],
+        "handle_exit": [
+          154932249,
+          30256
+        ],
+        "handle_fork": [
+          138175039,
+          30265
+        ],
+        "on_file_open": [
+          1098683742,
+          575935
+        ]
+      }
+    },
+    {
+      "workload": "fork (fork+exit)",
+      "rep": 2,
+      "agent_cpu_pct": 15.062510302321867,
+      "events": 192383,
+      "seconds": 21.112018755,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          14949,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          16111,
+          9
+        ],
+        "enter_dup2": [
+          21393,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          28960,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          5147,
+          10
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          16604,
+          9
+        ],
+        "handle_exec": [
+          119591,
+          31
+        ],
+        "handle_exit": [
+          249694845,
+          96154
+        ],
+        "handle_fork": [
+          236476945,
+          96159
+        ],
+        "on_file_open": [
+          706296,
+          1668
+        ]
+      }
+    },
+    {
+      "workload": "open (open/close)",
+      "rep": 2,
+      "agent_cpu_pct": 2.2429791515897652,
+      "events": 188,
+      "seconds": 25.858465942,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          41706,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          55263,
+          11
+        ],
+        "enter_dup2": [
+          71756,
+          63
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          80311,
+          67
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          14114,
+          18
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          32032,
+          11
+        ],
+        "handle_exec": [
+          146009,
+          33
+        ],
+        "handle_exit": [
+          114299,
+          39
+        ],
+        "handle_fork": [
+          168603,
+          39
+        ],
+        "on_file_open": [
+          2004958911,
+          4165562
+        ]
+      }
+    },
+    {
+      "workload": "sock (TCP connect)",
+      "rep": 2,
+      "agent_cpu_pct": 2.887494691730348,
+      "events": 181,
+      "seconds": 21.125579962,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          23836,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          84772,
+          19
+        ],
+        "enter_dup2": [
+          30754,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          35777,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          17027,
+          58
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          102182,
+          19
+        ],
+        "handle_exec": [
+          117139,
+          31
+        ],
+        "handle_exit": [
+          81944,
+          34
+        ],
+        "handle_fork": [
+          85639,
+          34
+        ],
+        "on_file_open": [
+          907039,
+          1656
+        ]
+      }
+    },
+    {
+      "workload": "exec (execve storm)",
+      "rep": 3,
+      "agent_cpu_pct": 53.33460879213746,
+      "events": 34554,
+      "seconds": 21.243241971,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          23585,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          6940,
+          7
+        ],
+        "enter_dup2": [
+          43502502,
+          57565
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          21660245,
+          9722
+        ],
+        "enter_execveat": [
+          21831164,
+          9512
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          3912,
+          8
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          5655,
+          7
+        ],
+        "handle_exec": [
+          212759715,
+          16432
+        ],
+        "handle_exit": [
+          176040543,
+          30082
+        ],
+        "handle_fork": [
+          162183644,
+          30090
+        ],
+        "on_file_open": [
+          1123825089,
+          578538
+        ]
+      }
+    },
+    {
+      "workload": "fork (fork+exit)",
+      "rep": 3,
+      "agent_cpu_pct": 15.093707005001894,
+      "events": 195594,
+      "seconds": 21.134635772,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          22556,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          16624,
+          9
+        ],
+        "enter_dup2": [
+          27229,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          35420,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          5972,
+          11
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          11453,
+          9
+        ],
+        "handle_exec": [
+          156545,
+          31
+        ],
+        "handle_exit": [
+          250873153,
+          97754
+        ],
+        "handle_fork": [
+          243438608,
+          97761
+        ],
+        "on_file_open": [
+          811315,
+          1673
+        ]
+      }
+    },
+    {
+      "workload": "open (open/close)",
+      "rep": 3,
+      "agent_cpu_pct": 2.8774542589403755,
+      "events": 160,
+      "seconds": 24.674588581,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          25692,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          21412,
+          9
+        ],
+        "enter_dup2": [
+          30837,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          45907,
+          66
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          4607,
+          1
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          6496,
+          10
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          16604,
+          9
+        ],
+        "handle_exec": [
+          126164,
+          32
+        ],
+        "handle_exit": [
+          110368,
+          35
+        ],
+        "handle_fork": [
+          103359,
+          35
+        ],
+        "on_file_open": [
+          2054846246,
+          4217423
+        ]
+      }
+    },
+    {
+      "workload": "sock (TCP connect)",
+      "rep": 3,
+      "agent_cpu_pct": 2.506033311843089,
+      "events": 169,
+      "seconds": 21.14896069,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          24814,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          55381,
+          20
+        ],
+        "enter_dup2": [
+          28063,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          34499,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          16775,
+          62
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          118058,
+          20
+        ],
+        "handle_exec": [
+          134126,
+          31
+        ],
+        "handle_exit": [
+          88922,
+          34
+        ],
+        "handle_fork": [
+          105045,
+          34
+        ],
+        "on_file_open": [
+          873116,
+          1657
+        ]
+      }
+    },
+    {
+      "workload": "exec (execve storm)",
+      "rep": 4,
+      "agent_cpu_pct": 57.38195153388621,
+      "events": 36567,
+      "seconds": 21.226186413,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          21947,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          6630,
+          7
+        ],
+        "enter_dup2": [
+          43038043,
+          56797
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          21459631,
+          9573
+        ],
+        "enter_execveat": [
+          20825907,
+          9405
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          3844,
+          9
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          5110,
+          7
+        ],
+        "handle_exec": [
+          190167916,
+          16250
+        ],
+        "handle_exit": [
+          154246376,
+          29611
+        ],
+        "handle_fork": [
+          129145818,
+          29620
+        ],
+        "on_file_open": [
+          1094241504,
+          572237
+        ]
+      }
+    },
+    {
+      "workload": "fork (fork+exit)",
+      "rep": 4,
+      "agent_cpu_pct": 15.231261571358816,
+      "events": 196160,
+      "seconds": 21.140730759,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          18934,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          33462,
+          16
+        ],
+        "enter_dup2": [
+          25483,
+          59
+        ],
+        "enter_dup3": [
+          2599,
+          2
+        ],
+        "enter_execve": [
+          40133,
+          67
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          6965,
+          2
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          3936,
+          1
+        ],
+        "enter_mount": [
+          6587,
+          2
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          1545,
+          1
+        ],
+        "enter_renameat": [
+          1976,
+          1
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          7968,
+          17
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          31546,
+          16
+        ],
+        "handle_exec": [
+          139869,
+          33
+        ],
+        "handle_exit": [
+          246365932,
+          98028
+        ],
+        "handle_fork": [
+          242799336,
+          98038
+        ],
+        "on_file_open": [
+          1258272,
+          2041
+        ]
+      }
+    },
+    {
+      "workload": "open (open/close)",
+      "rep": 4,
+      "agent_cpu_pct": 2.6345511159966084,
+      "events": 184,
+      "seconds": 24.672134697,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          21845,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          18014,
+          9
+        ],
+        "enter_dup2": [
+          81564,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          40461,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          5492,
+          11
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          17415,
+          9
+        ],
+        "handle_exec": [
+          153507,
+          31
+        ],
+        "handle_exit": [
+          133551,
+          35
+        ],
+        "handle_fork": [
+          162049,
+          35
+        ],
+        "on_file_open": [
+          2051052335,
+          4246340
+        ]
+      }
+    },
+    {
+      "workload": "sock (TCP connect)",
+      "rep": 4,
+      "agent_cpu_pct": 2.9785687448546483,
+      "events": 166,
+      "seconds": 21.151098194,
+      "kernel_drops": 0,
+      "bpf": {
+        "enter_bpf": [
+          23848,
+          331
+        ],
+        "enter_chroot": [
+          0,
+          0
+        ],
+        "enter_connect": [
+          60166,
+          21
+        ],
+        "enter_dup2": [
+          33199,
+          58
+        ],
+        "enter_dup3": [
+          0,
+          0
+        ],
+        "enter_execve": [
+          33699,
+          65
+        ],
+        "enter_execveat": [
+          0,
+          0
+        ],
+        "enter_finit_module": [
+          0,
+          0
+        ],
+        "enter_fsopen": [
+          0,
+          0
+        ],
+        "enter_init_module": [
+          0,
+          0
+        ],
+        "enter_memfd_create": [
+          0,
+          0
+        ],
+        "enter_mount": [
+          0,
+          0
+        ],
+        "enter_move_mount": [
+          0,
+          0
+        ],
+        "enter_open_by_handle_at": [
+          0,
+          0
+        ],
+        "enter_pivot_root": [
+          0,
+          0
+        ],
+        "enter_process_vm_writev": [
+          0,
+          0
+        ],
+        "enter_ptrace": [
+          0,
+          0
+        ],
+        "enter_rename": [
+          0,
+          0
+        ],
+        "enter_renameat": [
+          0,
+          0
+        ],
+        "enter_renameat2": [
+          0,
+          0
+        ],
+        "enter_setns": [
+          0,
+          0
+        ],
+        "enter_socket": [
+          14218,
+          66
+        ],
+        "enter_unshare": [
+          0,
+          0
+        ],
+        "exit_connect": [
+          101860,
+          21
+        ],
+        "handle_exec": [
+          115648,
+          31
+        ],
+        "handle_exit": [
+          81246,
+          34
+        ],
+        "handle_fork": [
+          97479,
+          34
+        ],
+        "on_file_open": [
+          814197,
+          1658
+        ]
+      }
+    }
+  ]
+}

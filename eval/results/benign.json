@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "suite": "benign",
+    "hours": 0.509,
+    "events": 185773,
+    "alerts": 18,
+    "alerts_per_hour": 35.38,
+    "suppressed_duplicates": 13982,
+    "kernel_drops": 0,
+    "by_rule": {
+      "NJ-WEB-001": 18
+    }
+  },
+  "agent_stats": {
+    "started": "2026-12-19T16:32:53.721959573Z",
+    "seconds": 1831.131911191,
+    "events": {
+      "connect": 61720,
+      "dup": 2,
+      "exec": 36101,
+      "exit": 41240,
+      "fork": 40470,
+      "open": 493,
+      "syscall": 5747
+    },
+    "events_total": 185773,
+    "kernel_emitted": {
+      "connect": 61720,
+      "dup": 2,
+      "exec": 36101,
+      "exit": 41240,
+      "fork": 40470,
+      "open": 493,
+      "syscall": 5747
+    },
+    "kernel_dropped": 0,
+    "rule_evaluations": 1629804,
+    "rule_eval_errors": 0,
+    "alerts": {
+      "NJ-WEB-001": 18
+    },
+    "suppressed": {
+      "NJ-WEB-001": 13982
+    },
+    "proc_table": 249,
+    "agent_cpu_seconds": 32.87,
+    "agent_cpu_percent_of_one_core": 1.795064560838808,
+    "agent_rss_mb": 44.63671875,
+    "probes": [
+      "sched_process_exec",
+      "sched_process_fork",
+      "sched_process_exit",
+      "sys_enter_execve",
+      "sys_enter_execveat",
+      "security_file_open",
+      "sys_enter_connect",
+      "sys_exit_connect",
+      "sys_enter_dup2",
+      "sys_enter_dup3",
+      "sys_enter_ptrace",
+      "sys_enter_process_vm_writev",
+      "sys_enter_rename",
+      "sys_enter_renameat",
+      "sys_enter_renameat2",
+      "sys_enter_mount",
+      "sys_enter_fsopen",
+      "sys_enter_move_mount",
+      "sys_enter_setns",
+      "sys_enter_unshare",
+      "sys_enter_init_module",
+      "sys_enter_finit_module",
+      "sys_enter_memfd_create",
+      "sys_enter_socket",
+      "sys_enter_bpf",
+      "sys_enter_open_by_handle_at",
+      "sys_enter_pivot_root",
+      "sys_enter_chroot"
+    ],
+    "bpf_prog_ids": {
+      "enter_connect": 1776,
+      "enter_dup2": 1777,
+      "enter_dup3": 1778,
+      "enter_execve": 1779,
+      "exit_connect": 1797,
+      "handle_exec": 1798,
+      "handle_exit": 1799,
+      "handle_fork": 1800,
+      "on_file_open": 1801
+    }
+  }
+}

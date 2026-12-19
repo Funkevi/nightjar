@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 690" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      .t{font-size:15px;font-weight:600;fill:#1f2328}
+      .s{font-size:12px;fill:#57606a}
+      .m{font-size:11.5px;fill:#24292f;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .h{font-size:13px;font-weight:700;letter-spacing:.08em;fill:#57606a}
+      .ln{stroke:#57606a;stroke-width:1.6;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="1100" height="690" fill="#ffffff"/>
+
+  <!-- workloads -->
+  <text x="30" y="36" class="h">WORKLOADS</text>
+  <rect x="30" y="48" width="1040" height="70" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <g class="s">
+    <rect x="50" y="62" width="180" height="42" rx="6" fill="#fff" stroke="#d0d7de"/><text x="140" y="88" text-anchor="middle">host processes</text>
+    <rect x="250" y="62" width="180" height="42" rx="6" fill="#fff" stroke="#d0d7de"/><text x="340" y="88" text-anchor="middle">Docker containers</text>
+    <rect x="450" y="62" width="180" height="42" rx="6" fill="#fff" stroke="#d0d7de"/><text x="540" y="88" text-anchor="middle">Kubernetes pods</text>
+    <rect x="650" y="62" width="400" height="42" rx="6" fill="#fff" stroke="#d0d7de"/><text x="850" y="88" text-anchor="middle">syscalls: execve · connect · open · ptrace · dup2 · mount · setns …</text>
+  </g>
+
+  <!-- kernel -->
+  <text x="30" y="156" class="h">KERNEL  (eBPF, CO-RE, BTF)</text>
+  <rect x="30" y="168" width="1040" height="200" rx="10" fill="#fff8f0" stroke="#f0b37e"/>
+  <g>
+    <rect x="50" y="184" width="300" height="168" rx="8" fill="#fff" stroke="#f0b37e"/>
+    <text x="66" y="207" class="t">28 programs</text>
+    <text x="66" y="230" class="m">tp/sched_process_exec|fork|exit</text>
+    <text x="66" y="248" class="m">fentry/security_file_open</text>
+    <text x="66" y="266" class="m">tp/syscalls connect, dup2/dup3</text>
+    <text x="66" y="284" class="m">tp/syscalls ptrace, process_vm_*</text>
+    <text x="66" y="302" class="m">mount fsopen setns unshare chroot</text>
+    <text x="66" y="320" class="m">init_module bpf memfd socket(raw) …</text>
+    <text x="66" y="340" class="s">pids translated into the agent's pid ns</text>
+
+    <rect x="370" y="184" width="340" height="168" rx="8" fill="#fff" stroke="#f0b37e"/>
+    <text x="386" y="207" class="t">In-kernel filtering &amp; enrichment</text>
+    <text x="386" y="230" class="s">• LPM-trie path prefixes + reversed-path suffix trie</text>
+    <text x="386" y="250" class="s">• full exe path via __FMODE_EXEC open, argv, cgroup id</text>
+    <text x="386" y="270" class="s">• stdin/out/err kind + socket peer at exec time</text>
+    <text x="386" y="290" class="s">• cross-mount-namespace open detection</text>
+    <text x="386" y="310" class="s">• connect enter/exit paired → only real outcomes</text>
+    <text x="386" y="330" class="s">• agent's own activity dropped in-kernel</text>
+
+    <rect x="730" y="184" width="320" height="168" rx="8" fill="#fff" stroke="#f0b37e"/>
+    <text x="746" y="207" class="t">Maps</text>
+    <text x="746" y="230" class="m">events        ringbuf 16 MiB</text>
+    <text x="746" y="248" class="m">watch_paths   LPM trie</text>
+    <text x="746" y="266" class="m">watch_suffix  LPM trie</text>
+    <text x="746" y="284" class="m">pending_exec  LRU hash</text>
+    <text x="746" y="302" class="m">pending_conn  LRU hash</text>
+    <text x="746" y="320" class="m">stats_map     per-type emitted/dropped</text>
+  </g>
+
+  <!-- agent -->
+  <g transform="translate(0,26)">
+  <text x="1070" y="406" class="h" text-anchor="end">USER SPACE  (Go agent, single static binary)</text>
+  <rect x="30" y="418" width="1040" height="176" rx="10" fill="#f0f6ff" stroke="#80b3ff"/>
+  <g>
+    <rect x="50" y="436" width="170" height="140" rx="8" fill="#fff" stroke="#80b3ff"/>
+    <text x="66" y="460" class="t">Sensor</text>
+    <text x="66" y="482" class="s">cilium/ebpf loader</text>
+    <text x="66" y="500" class="s">ringbuf reader</text>
+    <text x="66" y="518" class="s">decode → Event</text>
+    <text x="66" y="536" class="s">clock re-anchoring</text>
+
+    <rect x="240" y="436" width="200" height="140" rx="8" fill="#fff" stroke="#80b3ff"/>
+    <text x="256" y="460" class="t">Context</text>
+    <text x="256" y="482" class="s">process tree (seeded</text>
+    <text x="256" y="500" class="s">  from /proc, lineage kept)</text>
+    <text x="256" y="518" class="s">container resolver</text>
+    <text x="256" y="536" class="s">  (cgroup id → Docker/K8s)</text>
+    <text x="256" y="554" class="s">CPU monitor → cpu events</text>
+
+    <rect x="460" y="436" width="340" height="140" rx="8" fill="#fff" stroke="#80b3ff"/>
+    <text x="476" y="460" class="t">Rule engine</text>
+    <text x="476" y="482" class="s">YAML rules · lists · macros · expr conditions</text>
+    <text x="476" y="500" class="s">indexed by event type (from the expr AST)</text>
+    <text x="476" y="522" class="t" style="font-size:13px">Sequence rules</text>
+    <text x="476" y="542" class="s">step₁ → step₂ → step₃ within a window, joined by</text>
+    <text x="476" y="560" class="s">lineage · same process · related · container</text>
+
+    <rect x="820" y="436" width="230" height="140" rx="8" fill="#fff" stroke="#80b3ff"/>
+    <text x="836" y="460" class="t">Output</text>
+    <text x="836" y="482" class="s">console (lineage + chain)</text>
+    <text x="836" y="500" class="s">JSONL alerts → SIEM</text>
+    <text x="836" y="518" class="s">ATT&amp;CK ids per rule</text>
+    <text x="836" y="536" class="s">dedupe window</text>
+    <text x="836" y="554" class="s">stats JSON</text>
+  </g>
+
+  </g>
+  <!-- arrows -->
+  <path class="ln" d="M540 118 V168"/>
+  <path class="ln" d="M350 268 H370"/>
+  <path class="ln" d="M710 268 H730"/>
+  <path class="ln" d="M760 352 V388 H135 V462"/>
+  <text x="250" y="382" class="s">ring buffer records (binary, zero-copy read)</text>
+  <path class="ln" d="M220 532 H240"/>
+  <path class="ln" d="M440 532 H460"/>
+  <path class="ln" d="M800 532 H820"/>
+  <path class="ln" d="M780 462 V384 H990 V352" stroke-dasharray="4 3"/>
+  <text x="800" y="380" class="s" style="font-size:11px">rule watch list → kernel tries</text>
+
+  <text x="550" y="668" text-anchor="middle" class="s">Rules decide what the kernel watches: the watch section of the rule files is compiled into the LPM tries at start-up.</text>
+</svg>

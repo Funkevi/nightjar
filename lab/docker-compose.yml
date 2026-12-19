@@ -1,0 +1,33 @@
+# Nightjar test lab. Everything stays on the private "lab" bridge network;
+# the only published port is the web app on 127.0.0.1.
+name: nightjar-lab
+
+services:
+  # A deliberately vulnerable "network diagnostics" page (command injection),
+  # served by Apache + mod_php, for web-shell scenarios.
+  web:
+    build: ./web
+    container_name: nj-web
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:80"]
+    networks: [lab]
+
+  # General-purpose Ubuntu container where scenarios and Atomic Red Team
+  # tests run.
+  victim:
+    build: ./victim
+    container_name: nj-victim
+    restart: unless-stopped
+    command: ["sleep", "infinity"]
+    networks: [lab]
+
+  # Plays the remote end: accepts shells on :4444 (sends a harmless
+  # "id; exit"), pretends to be a mining pool on :3333.
+  listener:
+    build: ./listener
+    container_name: nj-listener
+    restart: unless-stopped
+    networks: [lab]
+
+networks:
+  lab: {}

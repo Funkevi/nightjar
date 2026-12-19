@@ -1,0 +1,538 @@
+# Frozen copy of rules/default.yaml as it was for the first evaluation (49
+# rules), before the Atomic Red Team run exposed the gaps that NJ-EVA-004..007,
+# NJ-EXE-007, NJ-NET-001, NJ-PER-008 and NJ-IMP-001 close. Used only to report
+# the before/after Atomic Red Team numbers.
+
+# Nightjar default rules.
+#
+# `when` is an expr-lang condition over the event (see docs/RULES.md).
+# `$name` expands a list into an array literal or a macro into (expression).
+# Sequence rules link several events into one alert; each step names how its
+# process must relate to the previous step's process:
+#   lineage (default)  same process or a descendant
+#   same_process       the very same process
+#   related            either direction of lineage, or siblings (a pipeline)
+#   container          same container (or both on the host)
+#   any                no relation required
+
+lists:
+  shells: [sh, bash, dash, zsh, ksh, ash, mksh, fish, tcsh, csh, busybox]
+  web_servers: [nginx, apache2, httpd, lighttpd, caddy, php-cgi, uwsgi, gunicorn, tomcat, catalina.sh, traefik, haproxy]
+  interpreters: [python, python2, python3, perl, ruby, php, lua, node, nodejs, awk, gawk, tclsh]
+  netcat_tools: [nc, ncat, netcat, nc.traditional, nc.openbsd, socat, telnet, openssl]
+  download_tools: [curl, wget, fetch, aria2c, tftp, ftp]
+  recon_tools: [id, whoami, uname, hostname, ifconfig, ip, ps, netstat, ss, w, who, last, lsof, env, printenv, getent]
+  scanners: [nmap, masscan, zmap, rustscan, naabu, unicornscan, hping3]
+  debuggers: [gdb, gdbserver, strace, ltrace, lldb, lldb-server, dlv, perf, valgrind, rr, bpftrace, py-spy, gcore]
+  writable_dirs: ["/tmp/", "/var/tmp/", "/dev/shm/", "/run/shm/", "/var/run/user/", "/run/user/", "/dev/mqueue/"]
+  container_runtime: [runc, crun, containerd, containerd-shim, containerd-shim-runc-v2, dockerd, docker-init, tini, conmon, docker-proxy]
+  shadow_readers: [sshd, sshd-session, sudo, su, login, passwd, chage, unix_chkpwd, useradd, usermod, userdel, groupadd, groupmod, groupdel, chpasswd, newusers, gpasswd, vipw, pwck, grpck, cron, chfn, chsh, systemd-logind, polkitd, sssd, nscd, expiry, shadowconfig]
+  pkg_managers: [apt, apt-get, aptitude, dpkg, unattended-upgr, yum, dnf, rpm, apk, zypper, pacman, snapd, pip, pip3, npm]
+  account_tools: [useradd, usermod, userdel, groupadd, groupmod, groupdel, adduser, deluser, addgroup, delgroup, passwd, chpasswd, newusers, vipw, vigr, pwconv, grpconv, chfn, chsh]
+  miner_names: [xmrig, xmr-stak, xmr-stak-cpu, minerd, cpuminer, cpuminer-opt, cgminer, bfgminer, ethminer, nbminer, t-rex, lolminer, phoenixminer, nanominer, srbminer, srbminer-multi, teamredminer, kdevtmpfsi, kinsing]
+  miner_ports: [3333, 3334, 3357, 4444, 5555, 5588, 6666, 7777, 8899, 9999, 10128, 14433, 14444, 20580, 45560, 45700]
+  build_tools: [cc, cc1, cc1plus, gcc, g++, clang, clang++, ld, ld.lld, as, go, compile, link, rustc, cargo, javac, java, make, ninja, cmake, node, npm, tsc, esbuild, dpkg-deb, xz, gzip, zstd, tar, apt, apt-get, dpkg, pip, pip3, python3, python, git, docker, dockerd, containerd, buildkitd]
+  usermode_helpers: [/sbin/modprobe, /usr/sbin/modprobe, /usr/bin/kmod, /usr/lib/systemd/systemd-coredump, /lib/systemd/systemd-coredump, /wsl-capture-crash, /init, /sbin/request-key, /usr/sbin/request-key, /usr/lib/systemd/systemd-cgroups-agent, /lib/systemd/systemd-cgroups-agent, /sbin/poweroff, /usr/sbin/poweroff, /sbin/reboot, /usr/sbin/reboot, /usr/share/apport/apport]
+  security_services: [auditd, rsyslog, syslog-ng, falco, apparmor, selinux, osqueryd, wazuh-agent, ossec, sysmon, clamav-daemon, fail2ban, ufw, firewalld, crowdstrike, falcon-sensor]
+
+macros:
+  is_shell: (proc.name in $shells || proc.exe_name in $shells)
+  in_container: proc.in_container
+  # The container runtime itself mounts, unshares and pivots while starting a container.
+  runtime_proc: (proc.name startsWith "runc" || proc.exe_name in $container_runtime || proc.exe startsWith "/memfd:runc_cloned")
+  under_web_server: 'any(ancestors, # in $web_servers || # startsWith "php-fpm")'
+  from_writable_dir: prefixed(proc.exe, $writable_dirs)
+  dropped_binary: (prefixed(proc.exe, $writable_dirs) || proc.exe endsWith " (deleted)" || proc.exe startsWith "/memfd:")
+  inet_stream_connect: (type == "connect" && net.family in ["inet", "inet6"] && net.sock_type == "stream" && net.success)
+  pkg_manager_lineage: '(proc.name in $pkg_managers || any(ancestors, # in $pkg_managers))'
+
+# Kernel-side filter. Opens are only reported to user space when the resolved
+# path starts with one of these prefixes (or ends with a suffix, for writes).
+watch:
+  - {path: /etc/shadow, on: [read, write]}
+  - {path: /etc/gshadow, on: [read, write]}
+  - {path: /etc/passwd, on: [write]}
+  - {path: /etc/group, on: [write]}
+  - {path: /etc/sudoers, on: [write]}
+  - {path: /etc/crontab, on: [write]}
+  - {path: /etc/cron., on: [write]}
+  - {path: /var/spool/cron/, on: [write]}
+  - {path: /etc/systemd/system/, on: [write]}
+  - {path: /usr/lib/systemd/system/, on: [write]}
+  - {path: /etc/init.d/, on: [write]}
+  - {path: /etc/rc.local, on: [write]}
+  - {path: /etc/ld.so.preload, on: [write]}
+  - {path: /etc/profile, on: [write]}
+  - {path: /etc/bash.bashrc, on: [write]}
+  - {path: /etc/pam.d/, on: [write]}
+  - {path: /etc/ssh/sshd_config, on: [write]}
+  - {path: /root/.ssh/, on: [read, write]}
+  - {path: /var/log/, on: [write]}
+  - {path: /proc/sys/kernel/core_pattern, on: [write]}
+  - {path: /proc/sys/kernel/modprobe, on: [write]}
+  - {path: /proc/sysrq-trigger, on: [write]}
+  - {path: /sys/kernel/uevent_helper, on: [write]}
+  - {suffix: /release_agent, on: [write]}
+  - {suffix: /notify_on_release, on: [write]}
+  - {suffix: /.ssh/authorized_keys, on: [write]}
+  - {suffix: /.ssh/authorized_keys2, on: [write]}
+  - {suffix: /.bashrc, on: [write]}
+  - {suffix: /.bash_profile, on: [write]}
+  - {suffix: /.profile, on: [write]}
+  - {suffix: /.zshrc, on: [write]}
+  - {suffix: /.bash_history, on: [write]}
+  - {suffix: /.zsh_history, on: [write]}
+  - {suffix: /.sh_history, on: [write]}
+  - {suffix: /.ash_history, on: [write]}
+  - {path: /var/run/docker.sock, on: [unix]}
+  - {path: /run/docker.sock, on: [unix]}
+  - {path: /run/containerd/containerd.sock, on: [unix]}
+  - {path: /var/run/containerd/containerd.sock, on: [unix]}
+  - {path: /run/crio/crio.sock, on: [unix]}
+  - {path: /var/run/crio/crio.sock, on: [unix]}
+  - {path: /run/podman/podman.sock, on: [unix]}
+
+rules:
+  # ------------------------------------------------------------ web shells
+  - id: NJ-WEB-001
+    name: Shell spawned by a web server
+    severity: high
+    mitre: [T1505.003, T1059.004]
+    when: type == "exec" && $is_shell && $under_web_server
+    output: 'Shell {{proc.exe}} spawned under web server ({{join(ancestors[0:4], " < ")}}): {{proc.cmdline}}'
+
+  - id: NJ-WEB-002
+    name: Recon, download or network tool run by a web server
+    severity: high
+    mitre: [T1505.003, T1082, T1105]
+    when: >
+      type == "exec" && $under_web_server && !$is_shell &&
+      (proc.name in $recon_tools || proc.name in $download_tools || proc.name in $netcat_tools || proc.name in $scanners)
+    output: 'Web server lineage ran {{proc.name}}: {{proc.cmdline}}'
+
+  # --------------------------------------------------------- reverse shells
+  - id: NJ-RSH-001
+    name: Shell with a network socket on its standard input
+    severity: critical
+    mitre: [T1059.004, T1071]
+    when: type == "exec" && $is_shell && proc.stdin == "socket" && proc.stdin_peer != ""
+    output: 'Reverse shell: {{proc.exe}} has stdin connected to {{proc.stdin_peer}} (stdout={{proc.stdout}})'
+
+  - id: NJ-RSH-002
+    name: Interpreter with a network socket on its standard input
+    severity: high
+    mitre: [T1059, T1071]
+    when: >
+      type == "exec" && (proc.name in $interpreters || proc.name startsWith "python") &&
+      proc.stdin == "socket" && proc.stdin_peer != "" && proc.stdout == "socket"
+    output: '{{proc.name}} started with stdin/stdout bound to {{proc.stdin_peer}}: {{proc.cmdline}}'
+
+  - id: NJ-RSH-003
+    name: Network socket duplicated onto standard I/O
+    severity: high
+    mitre: [T1059, T1071]
+    when: type == "dup" && dup.inet && !(proc.name in ["sshd", "inetd", "xinetd", "systemd", "socat"])
+    output: '{{proc.name}} redirected fd {{dup.newfd}} to a socket connected to {{dup.peer}}'
+
+  - id: NJ-RSH-004
+    name: 'Reverse shell chain: outbound connection, socket on stdio, shell'
+    description: Links the three steps of a classic reverse shell into one alert, across fork/exec.
+    severity: critical
+    mitre: [T1059.004, T1071, T1095]
+    sequence:
+      within: 60s
+      steps:
+        - id: connect
+          when: $inet_stream_connect
+        - id: redirect
+          relation: lineage
+          when: type == "dup" && dup.inet
+        - id: shell
+          relation: lineage
+          when: type == "exec" && ($is_shell || proc.name in $interpreters)
+    output: 'Reverse shell to {{proc.stdin_peer}}: {{proc.exe}} (pid {{proc.pid}}) under {{parent.name}}'
+
+  - id: NJ-RSH-005
+    name: Netcat-style tool started with command execution
+    severity: high
+    mitre: [T1059.004, T1095]
+    when: >
+      type == "exec" && (proc.name in $netcat_tools || proc.exe_name in $netcat_tools) &&
+      (any(proc.args, # in ["-e", "-c", "--exec", "--sh-exec", "--lua-exec"]) || proc.cmdline matches "(?i)(exec|system):")
+    output: '{{proc.name}} with command execution: {{proc.cmdline}}'
+
+  - id: NJ-RSH-006
+    name: Network tool connected while piped to a shell
+    severity: high
+    mitre: [T1059.004, T1095]
+    when: >
+      type == "connect" && net.family in ["inet", "inet6"] && net.sock_type == "stream" &&
+      (proc.name in $netcat_tools || proc.exe_name in $netcat_tools) &&
+      (any(siblings, # in $shells) || proc.stdin == "pipe" && any(ancestors[0:1], # in $shells))
+    output: '{{proc.name}} connected to {{net.addr}}:{{net.port}} as part of a shell pipeline'
+
+  - id: NJ-RSH-007
+    name: /dev/tcp or /dev/udp redirection on a command line
+    severity: high
+    mitre: [T1059.004, T1095]
+    when: type == "exec" && proc.cmdline matches "/dev/(tcp|udp)/[^/ ]+/[0-9]+"
+    output: 'Bash network redirection: {{proc.cmdline}}'
+
+  # -------------------------------------------------------- container escape
+  - id: NJ-ESC-001
+    name: Filesystem mounted from inside a container
+    severity: high
+    mitre: [T1611]
+    when: type == "syscall" && sys.name in ["mount", "fsopen", "move_mount"] && $in_container && !$runtime_proc
+    output: '{{sys.name}} in container {{container.name}}: {{sys.str1}} -> {{sys.str2}} ({{sys.str3}})'
+
+  - id: NJ-ESC-002
+    name: Container process opened a host file (mount namespace crossing)
+    severity: critical
+    mitre: [T1611]
+    when: type == "open" && file.crossns && !$runtime_proc
+    output: '{{proc.name}} in container {{container.name}} opened {{file.path}} from another mount namespace'
+
+  - id: NJ-ESC-003
+    name: cgroup release_agent or notify_on_release written
+    severity: critical
+    mitre: [T1611]
+    when: type == "open" && file.write && (file.path endsWith "/release_agent" || file.path endsWith "/notify_on_release")
+    output: '{{proc.name}} wrote {{file.path}} (cgroup v1 release_agent escape primitive)'
+
+  - id: NJ-ESC-004
+    name: Kernel usermode helper ran an unexpected program
+    description: release_agent, core_pattern and uevent_helper abuse all make the kernel exec a program as host root, parented to kthreadd.
+    severity: critical
+    mitre: [T1611, T1068]
+    when: type == "exec" && proc.ppid == 2 && !(proc.exe in $usermode_helpers)
+    output: 'Kernel helper exec of {{proc.exe}} as uid {{proc.uid}}: {{proc.cmdline}}'
+
+  - id: NJ-ESC-005
+    name: Kernel crash/helper hook changed
+    severity: critical
+    mitre: [T1611, T1547]
+    when: >
+      type == "open" && file.write &&
+      file.watch in ["/proc/sys/kernel/core_pattern", "/proc/sys/kernel/modprobe", "/proc/sysrq-trigger", "/sys/kernel/uevent_helper"]
+    output: '{{proc.name}} wrote {{file.path}}'
+
+  - id: NJ-ESC-006
+    name: Container runtime socket used from inside a container
+    severity: high
+    mitre: [T1611, T1610]
+    when: type == "connect" && net.family == "unix" && $in_container && !$runtime_proc
+    output: '{{proc.name}} in container {{container.name}} connected to {{net.unix_path}}'
+
+  - id: NJ-ESC-007
+    name: Namespace change inside a container (setns / unshare)
+    severity: high
+    mitre: [T1611]
+    when: type == "syscall" && sys.name in ["setns", "unshare"] && $in_container && !$runtime_proc
+    output: '{{sys.name}}({{join(sys.flags, "|")}}) by {{proc.name}} in container {{container.name}}'
+
+  - id: NJ-ESC-008
+    name: Kernel module loaded
+    severity: high
+    mitre: [T1547.006, T1611]
+    when: type == "syscall" && sys.name in ["init_module", "finit_module"]
+    output: '{{proc.name}} loaded a kernel module {{sys.str2}} {{sys.str1}} (container={{container.name}})'
+
+  - id: NJ-ESC-009
+    name: open_by_handle_at from a container (Shocker-style)
+    severity: critical
+    mitre: [T1611]
+    when: type == "syscall" && sys.name == "open_by_handle_at" && $in_container
+    output: '{{proc.name}} in container {{container.name}} called open_by_handle_at'
+
+  - id: NJ-ESC-010
+    name: chroot or pivot_root inside a container
+    severity: high
+    mitre: [T1611]
+    when: type == "syscall" && sys.name in ["chroot", "pivot_root"] && $in_container && !$runtime_proc
+    output: '{{sys.name}} {{sys.str1}} by {{proc.name}} in container {{container.name}}'
+
+  - id: NJ-ESC-011
+    name: Escape or namespace tool run in a container
+    severity: medium
+    mitre: [T1611]
+    when: type == "exec" && $in_container && proc.name in ["nsenter", "unshare", "debugfs", "capsh", "chroot", "pivot_root"]
+    output: '{{proc.name}} run in container {{container.name}}: {{proc.cmdline}}'
+
+  - id: NJ-ESC-020
+    name: 'Container escape chain: release_agent written, then host-side helper exec'
+    description: Ties the container-side write to the program the kernel then runs on the host.
+    severity: critical
+    mitre: [T1611]
+    sequence:
+      within: 60s
+      steps:
+        - id: write_release_agent
+          when: type == "open" && file.write && (file.path endsWith "/release_agent" || file.path endsWith "/notify_on_release") && $in_container
+        - id: host_exec
+          relation: any
+          when: type == "exec" && proc.ppid == 2 && !(proc.exe in $usermode_helpers)
+    output: 'Container escaped to host: kernel ran {{proc.exe}} as root on the host'
+
+  - id: NJ-ESC-021
+    name: 'Container escape chain: mount, then chroot or shell from a container'
+    severity: critical
+    mitre: [T1611]
+    sequence:
+      within: 120s
+      steps:
+        - id: mount
+          when: type == "syscall" && sys.name in ["mount", "fsopen", "move_mount"] && $in_container && !$runtime_proc
+        - id: pivot
+          relation: container
+          when: >
+            (type == "syscall" && sys.name in ["chroot", "pivot_root"] && !$runtime_proc) ||
+            (type == "exec" && proc.name == "chroot")
+    output: 'Mount followed by {{proc.name}} in container {{container.name}}'
+
+  # ---------------------------------------------------------- crypto-mining
+  - id: NJ-MIN-001
+    name: Crypto-miner binary or arguments
+    severity: high
+    mitre: [T1496]
+    when: >
+      type == "exec" && (proc.name in $miner_names || proc.exe_name in $miner_names ||
+      proc.cmdline matches "(?i)stratum\\+(tcp|ssl|tls)://|--donate-level|--randomx|cryptonight|\\bnicehash\\b|-a rx/0")
+    output: 'Crypto-miner started: {{proc.cmdline}}'
+
+  - id: NJ-MIN-002
+    name: Connection to a common mining-pool port
+    severity: medium
+    mitre: [T1496, T1571]
+    when: $inet_stream_connect && net.port in $miner_ports && !net.loopback
+    output: '{{proc.name}} connected to {{net.addr}}:{{net.port}} (mining-pool port)'
+
+  - id: NJ-MIN-003
+    name: 'Crypto-miner behaviour: dropped binary, outbound connection, sustained CPU'
+    description: Catches renamed miners that no name list knows about.
+    severity: critical
+    mitre: [T1496]
+    sequence:
+      within: 10m
+      steps:
+        - id: dropped_exec
+          when: type == "exec" && $dropped_binary
+        - id: pool_connect
+          relation: lineage
+          when: $inet_stream_connect && !net.loopback
+        - id: cpu_burn
+          relation: lineage
+          when: type == "cpu" && cpu.percent >= 50
+    output: '{{proc.exe}} connected out and has used {{int(cpu.percent)}}% CPU for {{int(cpu.seconds)}}s'
+
+  - id: NJ-MIN-004
+    name: Sustained high CPU from a binary in a temporary location
+    severity: high
+    mitre: [T1496]
+    when: type == "cpu" && $dropped_binary
+    output: '{{proc.exe}} at {{int(cpu.percent)}}% CPU for {{int(cpu.seconds)}}s'
+
+  - id: NJ-MIN-005
+    name: Sustained high CPU in a container from a shell-launched process
+    severity: low
+    mitre: [T1496]
+    when: 'type == "cpu" && $in_container && any(ancestors, # in $shells) && !(proc.name in $build_tools) && !(proc.exe_name in $build_tools)'
+    output: '{{proc.name}} in container {{container.name}} at {{int(cpu.percent)}}% CPU for {{int(cpu.seconds)}}s'
+
+  # ------------------------------------------------------- process injection
+  - id: NJ-PTR-001
+    name: Process attached to another with ptrace
+    severity: high
+    mitre: [T1055.008]
+    when: type == "ptrace" && ptrace.request in ["attach", "seize"] && !(proc.name in $debuggers)
+    output: '{{proc.name}} ptrace {{ptrace.request}} -> {{ptrace.target_name}} (pid {{ptrace.target_pid}})'
+
+  - id: NJ-PTR-002
+    name: Memory or registers of another process written
+    severity: critical
+    mitre: [T1055.008, T1055]
+    when: type == "ptrace" && ptrace.request in ["poketext", "pokedata", "pokeuser", "setregs", "process_vm_writev"] && !(proc.name in $debuggers)
+    output: '{{proc.name}} {{ptrace.request}} into {{ptrace.target_name}} (pid {{ptrace.target_pid}})'
+
+  - id: NJ-PTR-003
+    name: Another process's /proc/<pid>/mem opened
+    severity: high
+    mitre: [T1055.009, T1003]
+    when: type == "open" && file.procmem && file.procmem_other && !(proc.name in $debuggers)
+    output: '{{proc.name}} opened {{file.path}} ({{file.write ? "write" : "read"}})'
+
+  - id: NJ-PTR-010
+    name: 'Process injection chain: attach, then write memory or registers'
+    severity: critical
+    mitre: [T1055.008]
+    sequence:
+      within: 60s
+      steps:
+        - id: attach
+          when: type == "ptrace" && ptrace.request in ["attach", "seize"] && !(proc.name in $debuggers)
+        - id: write
+          relation: same_process
+          when: type == "ptrace" && ptrace.request in ["poketext", "pokedata", "pokeuser", "setregs"]
+    output: '{{proc.name}} attached to and modified pid {{ptrace.target_pid}} ({{ptrace.target_name}})'
+
+  - id: NJ-EXE-002
+    name: Fileless execution from memory (memfd)
+    severity: high
+    mitre: [T1620, T1027]
+    when: type == "exec" && proc.exe startsWith "/memfd:" && !$runtime_proc
+    output: 'Executed from an anonymous memory file: {{proc.exe}} {{proc.cmdline}}'
+
+  # ----------------------------------------------------------- credentials
+  - id: NJ-CRD-001
+    name: Password hash file read
+    severity: high
+    mitre: [T1003.008]
+    when: >
+      type == "open" && !file.write && file.watch in ["/etc/shadow", "/etc/gshadow"] &&
+      !(proc.name in $shadow_readers) && !(proc.exe_name in $shadow_readers)
+    output: '{{proc.name}} read {{file.path}}: {{proc.cmdline}}'
+
+  - id: NJ-CRD-002
+    name: SSH private key read
+    severity: medium
+    mitre: [T1552.004]
+    when: >
+      type == "open" && !file.write && file.path startsWith "/root/.ssh/" &&
+      !(file.path endsWith ".pub") && !(file.path endsWith "/known_hosts") && !(file.path endsWith "/authorized_keys") && !(file.path endsWith "/config") &&
+      !(proc.name in ["ssh", "ssh-agent", "ssh-add", "scp", "sftp", "sshd", "sshd-session", "ssh-keygen", "git"])
+    output: '{{proc.name}} read {{file.path}}'
+
+  # ----------------------------------------------------------- persistence
+  - id: NJ-PER-001
+    name: SSH authorized_keys modified
+    severity: high
+    mitre: [T1098.004]
+    when: type == "open" && file.write && (file.path endsWith "/authorized_keys" || file.path endsWith "/authorized_keys2")
+    output: '{{proc.name}} modified {{file.path}}'
+
+  - id: NJ-PER-002
+    name: Cron job created or modified
+    severity: medium
+    mitre: [T1053.003]
+    when: type == "open" && file.write && file.watch in ["/etc/crontab", "/etc/cron.", "/var/spool/cron/"] && !$pkg_manager_lineage
+    output: '{{proc.name}} wrote {{file.path}}'
+
+  - id: NJ-PER-003
+    name: Service unit or init script created or modified
+    severity: medium
+    mitre: [T1543.002, T1037]
+    when: >
+      type == "open" && file.write &&
+      file.watch in ["/etc/systemd/system/", "/usr/lib/systemd/system/", "/etc/init.d/", "/etc/rc.local"] &&
+      !$pkg_manager_lineage && !(proc.name in ["systemd", "systemctl"])
+    output: '{{proc.name}} wrote {{file.path}}'
+
+  - id: NJ-PER-004
+    name: Dynamic linker preload file written
+    severity: critical
+    mitre: [T1574.006]
+    when: type == "open" && file.write && file.watch == "/etc/ld.so.preload"
+    output: '{{proc.name}} wrote /etc/ld.so.preload'
+
+  - id: NJ-PER-005
+    name: Shell profile modified
+    severity: medium
+    mitre: [T1546.004]
+    when: >
+      type == "open" && file.write && !$pkg_manager_lineage &&
+      (file.watch in ["/etc/profile", "/etc/bash.bashrc", "/.bashrc", "/.bash_profile", "/.profile", "/.zshrc"])
+    output: '{{proc.name}} wrote {{file.path}}'
+
+  - id: NJ-PER-006
+    name: Account database modified
+    severity: high
+    mitre: [T1136.001, T1098]
+    when: >
+      type == "open" && file.write && file.watch in ["/etc/passwd", "/etc/group", "/etc/shadow", "/etc/gshadow", "/etc/sudoers"] &&
+      !$pkg_manager_lineage
+    output: '{{proc.name}} modified {{file.path}}: {{proc.cmdline}}'
+
+  - id: NJ-PER-007
+    name: PAM or sshd configuration modified
+    severity: high
+    mitre: [T1556.003, T1098]
+    when: type == "open" && file.write && file.watch in ["/etc/pam.d/", "/etc/ssh/sshd_config"] && !$pkg_manager_lineage
+    output: '{{proc.name}} modified {{file.path}}'
+
+  # --------------------------------------------------------------- evasion
+  - id: NJ-EVA-001
+    name: Shell history wiped
+    severity: medium
+    mitre: [T1070.003]
+    when: >
+      (type == "open" && file.write && file.watch endsWith "_history" && (file.trunc || !$is_shell)) ||
+      (type == "exec" && proc.cmdline matches "(rm|shred|unlink|truncate)\\b.*\\.(bash|zsh|sh|ash)_history|history -c|HISTFILE=/dev/null|ln -sf? /dev/null .*_history")
+    output: 'History tampering by {{proc.name}}: {{type == "open" ? file.path : proc.cmdline}}'
+
+  - id: NJ-EVA-002
+    name: Log file wiped or truncated
+    severity: medium
+    mitre: [T1070.002]
+    when: >
+      (type == "open" && file.write && file.trunc && file.watch == "/var/log/" &&
+       !(proc.name in ["logrotate", "rsyslogd", "systemd-journal", "journalctl", "dpkg", "apt", "apt-get", "unattended-upgr"])) ||
+      (type == "exec" && proc.name in ["rm", "shred", "truncate", "unlink"] && any(proc.args, # startsWith "/var/log/" || # startsWith "/var/spool/mail"))
+    output: 'Log tampering by {{proc.name}}: {{type == "open" ? file.path : proc.cmdline}}'
+
+  - id: NJ-EVA-003
+    name: Security or logging service disabled
+    severity: medium
+    mitre: [T1562.001, T1562.004]
+    when: >
+      type == "exec" && (
+        (proc.name in ["systemctl", "service"] && any(proc.args, # in ["stop", "disable", "mask", "kill"]) && any_prefixed(proc.args, $security_services)) ||
+        (proc.name == "setenforce" && any(proc.args, # == "0")) ||
+        (proc.name == "ufw" && any(proc.args, # == "disable")) ||
+        (proc.name in ["iptables", "ip6tables", "iptables-legacy", "iptables-nft"] && any(proc.args, # in ["-F", "--flush"])) ||
+        (proc.name == "nft" && proc.cmdline contains "flush ruleset") ||
+        (proc.name == "auditctl" && any(proc.args, # == "-D"))
+      )
+    output: '{{proc.cmdline}}'
+
+  # ------------------------------------------------- execution & tooling
+  - id: NJ-EXE-001
+    name: Binary executed from a temporary directory in a container
+    severity: medium
+    mitre: [T1105, T1204.002]
+    when: type == "exec" && $in_container && $from_writable_dir
+    output: '{{proc.exe}} executed in container {{container.name}}'
+
+  - id: NJ-EXE-003
+    name: Download piped straight into a shell
+    severity: high
+    mitre: [T1105, T1059.004]
+    when: >
+      type == "connect" && proc.name in $download_tools && net.family in ["inet", "inet6"] &&
+      proc.stdout == "pipe" && any(siblings, # in $shells)
+    output: '{{proc.name}} output piped into a shell: {{proc.cmdline}}'
+
+  - id: NJ-EXE-004
+    name: SUID/SGID bit or file capability set
+    severity: medium
+    mitre: [T1548.001]
+    when: >
+      type == "exec" && (
+        (proc.name == "chmod" && any(proc.args, # matches "^[ugoa]*[+=][rwxXt]*s|^[2467][0-7]{3}$")) ||
+        proc.name == "setcap")
+    output: '{{proc.cmdline}}'
+
+  - id: NJ-EXE-005
+    name: Network scanner run
+    severity: medium
+    mitre: [T1046]
+    when: >
+      type == "exec" && (proc.name in $scanners ||
+      (proc.name in ["nc", "ncat", "netcat", "nc.traditional", "nc.openbsd"] && any(proc.args, # matches "^-[a-y]*z")))
+    output: '{{proc.cmdline}}'
+
+  - id: NJ-EXE-006
+    name: Privileged binary run from a temporary directory
+    severity: high
+    mitre: [T1548.001]
+    when: type == "exec" && proc.euid == 0 && proc.uid != 0 && $from_writable_dir
+    output: 'setuid-root {{proc.exe}} run by uid {{proc.uid}}'

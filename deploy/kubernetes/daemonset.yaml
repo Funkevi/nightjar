@@ -1,0 +1,45 @@
+# One Nightjar agent per node. Alerts go to stdout as JSON lines, so any log
+# shipper (Fluent Bit, Vector, Promtail) can forward them.
+#
+# The agent needs the host PID namespace (process tree from /proc), the host
+# cgroup filesystem (container ids), and BPF privileges. Container names come
+# from the Docker socket when present; on containerd nodes alerts still carry
+# the container id and pod UID from the cgroup path.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nightjar
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: nightjar
+  namespace: nightjar
+  labels: {app.kubernetes.io/name: nightjar}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: nightjar}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: nightjar}
+    spec:
+      hostPID: true
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: agent
+          image: nightjar:latest   # build with deploy/Dockerfile, push to your registry
+          args: ["-min-severity", "medium"]
+          securityContext:
+            privileged: false
+            capabilities:
+              add: [BPF, PERFMON, SYS_RESOURCE, SYS_ADMIN, SYS_PTRACE]
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts:
+            - {name: sys-kernel, mountPath: /sys/kernel, readOnly: true}
+            - {name: cgroup, mountPath: /sys/fs/cgroup, readOnly: true}
+      volumes:
+        - {name: sys-kernel, hostPath: {path: /sys/kernel}}
+        - {name: cgroup, hostPath: {path: /sys/fs/cgroup}}

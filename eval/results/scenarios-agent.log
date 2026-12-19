@@ -1,0 +1,2 @@
+time=2026-12-19T17:11:56.795Z level=INFO msg="nightjar started" version=0.1.0 probes="28 probes attached" rules="59 rules (54 single-event, 5 sequences; critical=14 high=25 medium=17 low=3)" watch_entries=48 processes_seeded=44 host_mntns=4026532218
+time=2026-12-19T17:13:31.846Z level=INFO msg="nightjar stopped" seconds=95.0 events=1902 kernel_drops=0 alerts=57 agent_cpu_pct=1.54
