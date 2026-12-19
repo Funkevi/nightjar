@@ -8,8 +8,8 @@ jobs:
   go:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
       - name: Build (uses the checked-in eBPF object)
@@ -24,7 +24,7 @@ jobs:
   bpf:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Toolchain
         run: sudo apt-get update -q && sudo apt-get install -y -q clang llvm libbpf-dev linux-tools-common "linux-tools-$(uname -r)"
       - name: Compile the eBPF program against the runner kernel's BTF
