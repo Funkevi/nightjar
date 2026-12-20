@@ -50,6 +50,7 @@ that shows the whole story:
 - [Writing rules](#writing-rules)
 - [Evaluation](#evaluation) — lab scenarios, Atomic Red Team, false positives, CPU overhead
 - [Live demo](#live-demo)
+- [Desktop console (Windows .exe)](#desktop-console-windows-exe)
 - [Deploying](#deploying)
 - [Limitations](#limitations)
 - [Repository layout](#repository-layout)
@@ -464,6 +465,39 @@ Stills from the same recording:
 | <img src="docs/img/demo-03.png" alt="Docker socket escape and a renamed crypto-miner" width="100%"> | <img src="docs/img/demo-04.png" alt="ptrace injection, memfd execution, credential access and persistence" width="100%"> |
 | **5–6.** The Docker socket used from inside a container, and a renamed miner dropped in `/tmp` that talks to a pool port | **7–9.** `ptrace` attach + `POKEDATA` into another process (chain), fileless execution from a memfd, `/etc/shadow`, `authorized_keys` and `cron.d` |
 
+## Desktop console (Windows .exe)
+
+eBPF runs only inside a Linux kernel, so the detector itself cannot be a native Windows program. `nightjar-console`
+([`cmd/nightjar-console`](cmd/nightjar-console)) is a desktop front end: on Windows it starts the **real agent inside
+the WSL2 lab** through `wsl.exe` and streams its JSON alerts into an app window. On Linux the same program runs the
+agent directly.
+
+<img src="docs/img/console-live.jpg" alt="Nightjar Console: live alerts with an expanded reverse-shell chain" width="100%">
+
+- **Live alerts:** the alert feed as the kernel reports it. Filter by severity or text, and click an alert to see the
+  process, lineage, container, ATT&CK techniques and, for chain rules, every linked step. Live event count, agent
+  CPU, kernel drops and alerts per rule appear alongside.
+- **Attack lab:** one click starts the Docker lab, and each of the 25 scenarios from
+  [`eval/scenarios.yaml`](eval/scenarios.yaml) can be run on its own or all in order. A scenario is scored detected
+  when one of its expected rules fires, the same rule the evaluation uses.
+- **Evaluation results:** the recorded runs from [`eval/results/`](eval/results/) (scenarios, Atomic Red Team with the
+  original-rules comparison, false positives, CPU overhead and the wakeup-batching comparison), read from the
+  result files.
+
+<img src="docs/img/console-lab.jpg" alt="Nightjar Console: the attack lab after running all 25 scenarios" width="100%">
+
+<sub>Both screenshots are from the Windows build: the agent running in WSL2, then "Run all" detecting 25/25.</sub>
+
+```bash
+make console        # dist/nightjar-console.exe (Windows) and dist/nightjar-console-linux-amd64
+```
+
+CI builds both on every push; download them from the run's `nightjar-console` artifact. Double-click the `.exe`: it
+opens in an Edge app window (or the default browser), and closing the window stops the agent. It expects the WSL
+distro set up by [`lab/setup-wsl.sh`](lab/setup-wsl.sh). Use `-distro NAME -repo /path/in/linux` for a different
+distro or checkout. The dashboard is served only on 127.0.0.1, and every API call must carry a random per-session
+token, so other web pages cannot drive it.
+
 ## Deploying
 
 - **Single host:** run the binary under systemd as root.
@@ -510,6 +544,7 @@ internal/cpumon/     sustained-CPU sampler
 internal/rules/      rule spec, expr compilation, sequence engine, tests
 internal/output/     console and JSONL writers
 cmd/nightjar/        CLI
+cmd/nightjar-console/ desktop console (Windows exe driving WSL2, or Linux); dashboard in ui/
 rules/               default rule set (59 rules)
 lab/                 docker-compose test lab, WSL setup, smoke test
 eval/                scenario, Atomic Red Team, false-positive and overhead harnesses + results

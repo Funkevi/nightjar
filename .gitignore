@@ -7,3 +7,5 @@ eval/.cache/
 # scratch
 *.tmp
 /tmp/
+# desktop console builds (make console)
+/dist/

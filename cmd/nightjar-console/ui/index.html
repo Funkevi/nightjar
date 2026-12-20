@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightjar Console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1117' stroke='%23e3b341' stroke-width='2'/%3E%3Cpath d='M7 17c4-6 14-6 18 0-4-2-14-2-18 0z' fill='%23e3b341'/%3E%3Ccircle cx='16' cy='14' r='2' fill='%230d1117'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c2230; --line: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --accent: #e3b341; --blue: #58a6ff; --green: #3fb950; --red: #f85149; --orange: #db6d28; --yellow: #d29922;
+    --crit: #ff6b6b; --mono: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+         display: flex; flex-direction: column; }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+           border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--muted); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: #238636; border-color: #2ea043; }
+  button.danger { background: #8e1519; border-color: #b62324; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+
+  header { display: flex; align-items: center; gap: 18px; padding: 10px 18px; border-bottom: 1px solid var(--line);
+           background: var(--panel); flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .12em; }
+  .brand small { display: block; font-weight: 400; letter-spacing: 0; color: var(--muted); font-size: 12px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--muted);
+          white-space: nowrap; }
+  .chip b { color: var(--text); font-weight: 600; }
+  .chip.ok { border-color: #238636; } .chip.bad { border-color: var(--red); color: var(--red); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .actions { display: flex; gap: 8px; }
+
+  nav { display: flex; gap: 2px; padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  nav button { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 14px;
+               color: var(--muted); }
+  nav button.active { color: var(--text); border-bottom-color: var(--accent); }
+  main { flex: 1; min-height: 0; overflow: hidden; }
+  .tab { display: none; height: 100%; }
+  .tab.active { display: flex; }
+
+  .banner { margin: 10px 18px 0; padding: 10px 14px; border: 1px solid var(--red); border-radius: 6px;
+            background: #2d1214; display: none; }
+
+  /* live */
+  #live { gap: 14px; padding: 14px 18px; }
+  .feed-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .toolbar .grow { flex: 1; }
+  .seg button { border-radius: 0; margin-left: -1px; padding: 4px 10px; font-size: 12px; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; }
+  .seg button.on { background: #30363d; }
+  input[type=search] { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 6px;
+                       padding: 5px 10px; min-width: 220px; }
+  #feed { flex: 1; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .empty { color: var(--muted); padding: 40px; text-align: center; }
+  .alert { border-bottom: 1px solid var(--line); padding: 9px 12px; cursor: pointer; }
+  .alert:hover { background: var(--panel2); }
+  .alert .top { display: flex; gap: 10px; align-items: baseline; }
+  .alert .t { color: var(--muted); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .sev { font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+  .sev.critical { background: var(--crit); color: #1b0b0b; } .sev.high { color: #ff9b8f; border: 1px solid #ff9b8f; }
+  .sev.medium { color: var(--yellow); border: 1px solid var(--yellow); } .sev.low, .sev.info { color: var(--muted); border: 1px solid var(--line); }
+  .rid { font-family: var(--mono); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .where { color: var(--muted); font-size: 12px; margin-top: 2px; margin-left: 2px; }
+  .detail { display: none; margin-top: 8px; padding: 10px; background: var(--bg); border-radius: 6px; font-family: var(--mono);
+            font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  .alert.open .detail { display: block; } .alert.open .msg { white-space: normal; }
+  .detail .k { color: var(--muted); } .chain-step b { color: var(--accent); }
+  .alert.fresh { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: #3a2f12; } to { background: transparent; } }
+
+  .side { width: 330px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tile .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .l { color: var(--muted); font-size: 12px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .box h3 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .rulebar { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 3px 0; }
+  .rulebar .n { width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+  .rulebar .bar { height: 6px; background: var(--accent); border-radius: 3px; }
+  #log { flex: 1; min-height: 120px; overflow-y: auto; font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+         white-space: pre-wrap; word-break: break-all; }
+
+  /* scenarios */
+  #scen, #results, #about { flex-direction: column; padding: 14px 18px; overflow-y: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; position: sticky; top: -14px; background: var(--bg); z-index: 1; }
+  td.cmd { font-family: var(--mono); font-size: 11.5px; color: var(--muted); max-width: 420px; overflow: hidden;
+           text-overflow: ellipsis; white-space: nowrap; }
+  .res-yes { color: var(--green); font-weight: 600; } .res-no { color: var(--red); font-weight: 600; }
+  .res-run { color: var(--accent); }
+  .tag { display: inline-block; font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 4px;
+         padding: 0 5px; margin: 1px 2px 1px 0; }
+  .tag.hit { border-color: var(--green); color: var(--green); }
+  .cat { color: var(--muted); font-size: 12px; }
+
+  /* results */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .big { font-size: 28px; font-weight: 600; }
+  h2 { font-size: 16px; margin: 18px 0 8px; }
+  p.note { color: var(--muted); max-width: 980px; }
+  .about { max-width: 980px; }
+  .about li { margin: 4px 0; }
+  .flow { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; margin: 10px 0 18px; }
+  .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; flex: 1;
+              min-width: 160px; }
+  .flow div b { display: block; color: var(--accent); margin-bottom: 4px; }
+  .flow .arrow { flex: 0; min-width: 0; border: none; background: none; align-self: center; color: var(--muted); padding: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0d1117" stroke="#e3b341" stroke-width="2"/><path d="M7 17c4-6 14-6 18 0-4-2-14-2-18 0z" fill="#e3b341"/><circle cx="16" cy="14" r="2" fill="#0d1117"/></svg>
+    <div>NIGHTJAR<small>eBPF runtime threat detection</small></div>
+  </div>
+  <div class="chips" id="chips"><span class="chip">checking the lab…</span></div>
+  <div class="actions">
+    <button id="btnLab" title="docker compose up for the attack lab">Start lab</button>
+    <button id="btnAgent" class="primary" disabled>Start agent</button>
+  </div>
+</header>
+<div class="banner" id="banner"></div>
+<nav>
+  <button data-tab="live" class="active">Live alerts</button>
+  <button data-tab="scen">Attack lab</button>
+  <button data-tab="results">Evaluation results</button>
+  <button data-tab="about">About</button>
+</nav>
+<main>
+  <section class="tab active" id="live">
+    <div class="feed-col">
+      <div class="toolbar">
+        <div class="seg" id="sevFilter">
+          <button data-sev="all" class="on">All</button><button data-sev="critical">Critical</button><button data-sev="high">High+</button><button data-sev="medium">Medium+</button>
+        </div>
+        <input type="search" id="q" placeholder="Filter: rule, process, container, text">
+        <span class="grow"></span>
+        <button id="btnClear">Clear</button>
+      </div>
+      <div id="feed"><div class="empty" id="feedEmpty">No alerts yet. Start the agent, then run something from the <b>Attack lab</b> tab.<br>
+        Every alert here is raised live by the real agent from kernel events.</div></div>
+    </div>
+    <div class="side">
+      <div class="tiles">
+        <div class="tile"><div class="v" id="sEvents">–</div><div class="l">kernel events</div></div>
+        <div class="tile"><div class="v" id="sAlerts">0</div><div class="l">alerts</div></div>
+        <div class="tile"><div class="v" id="sCpu">–</div><div class="l">agent CPU (avg, 1 core)</div></div>
+        <div class="tile"><div class="v" id="sDrops">–</div><div class="l">kernel drops</div></div>
+      </div>
+      <div class="box"><h3>Alerts by rule</h3><div id="ruleBars"><span class="cat">none yet</span></div></div>
+      <div class="box" style="flex:1;display:flex;flex-direction:column;min-height:0"><h3>Agent log</h3><div id="log"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="scen">
+    <div class="toolbar">
+      <b id="scenSummary">25 scenarios</b>
+      <span class="cat">Each runs a real attack command against the lab (local targets, harmless payloads). Detected = one of its expected rules fires.</span>
+      <span class="grow"></span>
+      <button id="btnRunAll" class="primary">Run all</button>
+    </div>
+    <table><thead><tr><th>#</th><th>Scenario</th><th>Command</th><th>Expected rules</th><th>Result</th><th></th></tr></thead>
+      <tbody id="scenRows"></tbody></table>
+  </section>
+
+  <section class="tab" id="results"><div class="empty">Loading recorded results…</div></section>
+
+  <section class="tab" id="about">
+    <div class="about">
+      <h2>What this is</h2>
+      <p class="note">Nightjar is a lightweight runtime threat detector for Linux hosts and containers, in the spirit of Falco.
+        28 eBPF programs inside the kernel watch security-relevant syscalls; a Go agent turns that stream into alerts with
+        59 rules, five of which link several events across processes into one attack-chain alert.</p>
+      <div class="flow">
+        <div><b>Kernel (eBPF)</b>exec / fork / exit, execve, connect, file open (filtered by LPM tries in the kernel), dup2, ptrace, mount, setns, module load, memfd, raw sockets…</div>
+        <div class="arrow">→</div>
+        <div><b>Ring buffer</b>16 MB, batched wakeups: the reader is woken only when 256 KB is pending, otherwise it polls every 20 ms</div>
+        <div class="arrow">→</div>
+        <div><b>Agent (Go)</b>process tree with lineage, container resolution from cgroup ids, CPU monitor</div>
+        <div class="arrow">→</div>
+        <div><b>Rule engine</b>expr conditions per event type, sequence rules as state machines keyed by process lineage</div>
+        <div class="arrow">→</div>
+        <div><b>Alerts</b>console, JSON lines, this window</div>
+      </div>
+      <h2>How this console works</h2>
+      <ul class="note">
+        <li>eBPF only runs inside a Linux kernel, so the detector cannot run as a native Windows program. This console starts the
+          real Linux agent inside the WSL2 distro (<code id="aboutDistro">NightjarLab</code>) and streams its JSON alerts here.</li>
+        <li><b>Start lab</b> runs <code>docker compose up</code> for the lab: a vulnerable PHP app (<code>nj-web</code>), a victim
+          container and a listener that plays the attacker's server. Nothing leaves the machine.</li>
+        <li><b>Attack lab</b> runs the 25 scenarios from <code>eval/scenarios.yaml</code>, the same ones the evaluation scores.</li>
+        <li><b>Evaluation results</b> shows the recorded runs in <code>eval/results/</code>: scenarios, Atomic Red Team,
+          false positives on a real benign workload, and CPU overhead.</li>
+        <li>Closing this window stops the agent. Run <code>nightjar-console.exe -distro NAME -repo PATH</code> to point it at
+          another distro or checkout.</li>
+      </ul>
+      <p class="note">Source: <code>github.com/Funkevi/nightjar</code></p>
+    </div>
+  </section>
+</main>
+
+<script>
+const T = new URLSearchParams(location.search).get('t');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString();
+async function api(path, method = 'GET') {
+  const r = await fetch(path, {method, headers: {'X-Token': T}});
+  if (!r.ok) throw new Error((await r.text()).trim() || r.statusText);
+  return r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
+}
+function banner(msg) { const b = $('#banner'); b.style.display = msg ? 'block' : 'none'; b.innerHTML = msg || ''; }
+
+// ---------------------------------------------------------------- tabs
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === b.dataset.tab));
+  if (b.dataset.tab === 'results') loadResults();
+});
+
+// -------------------------------------------------------------- status
+let state = {agent: false, lab: false, busy: false, built: false};
+async function refreshStatus() {
+  try {
+    const s = await api('/api/status');
+    state.agent = s.agent; state.busy = s.busy; state.lab = s.lab === '1'; state.built = s.built === '1';
+    $('#aboutDistro').textContent = s.distro;
+    if (!s.repo_ok) {
+      banner(`<b>Lab not reachable.</b> ${esc(s.error || '')}<br>Install WSL2 and the lab (see <code>lab/setup-wsl.sh</code> in the repo), or start the console with <code>-distro</code> and <code>-repo</code>.`);
+    } else if (!state.built) {
+      banner(`The agent binary is not built in <code>${esc(s.repo)}</code>. <button onclick="labOp('build')">Build it</button>`);
+    } else if (s.docker !== '1') {
+      banner('Docker is not running inside the lab, so the attack lab is unavailable. The agent still works.');
+    } else banner('');
+    const chip = (label, val, ok) => `<span class="chip ${ok === true ? 'ok' : ok === false ? 'bad' : ''}">${label} <b>${esc(val)}</b></span>`;
+    $('#chips').innerHTML = [
+      s.platform === 'windows' ? chip('WSL', s.distro, s.repo_ok) : chip('host', 'Linux', true),
+      s.kernel ? chip('kernel', s.kernel.replace(/-microsoft-standard-WSL2/, ' (WSL2)')) : '',
+      s.rules ? chip('rules', (s.rules.match(/(\d+) rules/) || [])[1] || '?') : '',
+      chip('Docker', s.docker === '1' ? 'up' : 'down', s.docker === '1'),
+      chip('lab', state.lab ? 'running' : 'stopped', state.lab),
+      `<span class="chip"><span class="dot ${state.agent ? 'on' : ''}"></span>agent <b>${state.agent ? 'running' : 'stopped'}</b></span>`,
+    ].join('');
+    paintButtons();
+  } catch (e) { banner('Console backend unreachable: ' + esc(e.message)); }
+}
+function paintButtons() {
+  const a = $('#btnAgent');
+  a.disabled = !state.built;
+  a.textContent = state.agent ? 'Stop agent' : 'Start agent';
+  a.className = state.agent ? 'danger' : 'primary';
+  $('#btnLab').textContent = state.lab ? 'Stop lab' : 'Start lab';
+  $('#btnRunAll').disabled = !state.agent || state.busy || !state.lab;
+  document.querySelectorAll('.runOne').forEach(b => b.disabled = !state.agent || state.busy || !state.lab);
+}
+$('#btnAgent').onclick = async () => {
+  $('#btnAgent').disabled = true;
+  try { await api(state.agent ? '/api/agent/stop' : '/api/agent/start', 'POST'); } catch (e) { banner(esc(e.message)); }
+  setTimeout(refreshStatus, 600);
+};
+async function labOp(op) {
+  $('#btnLab').disabled = true; $('#btnLab').textContent = op === 'down' ? 'Stopping…' : op === 'up' ? 'Starting…' : 'Building…';
+  try { await api('/api/lab/' + op, 'POST'); } catch (e) { banner(esc(e.message)); }
+}
+$('#btnLab').onclick = () => labOp(state.lab ? 'down' : 'up');
+
+// --------------------------------------------------------------- feed
+const emptyHTML = $('#feedEmpty').outerHTML;
+const SEV = {info: 0, low: 1, medium: 2, high: 3, critical: 4};
+let alerts = [], sevMin = 0, q = '', ruleCount = {};
+$('#sevFilter').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#sevFilter button').forEach(x => x.classList.toggle('on', x === b));
+  sevMin = {all: 0, critical: 4, high: 3, medium: 2}[b.dataset.sev]; renderFeed();
+};
+$('#q').oninput = e => { q = e.target.value.toLowerCase(); renderFeed(); };
+$('#btnClear').onclick = () => { alerts = []; ruleCount = {}; $('#sAlerts').textContent = 0; renderBars(); renderFeed(); };
+function visible(a) { return (SEV[a.severity] ?? 0) >= sevMin && (!q || a._text.includes(q)); }
+function alertHTML(a, fresh) {
+  const p = a.process || {}, c = a.container;
+  const where = c ? `container <b>${esc(c.name)}</b> (${esc(c.image)})` : 'host';
+  const t = (a.time || '').slice(11, 23);
+  let d = `<span class="k">rule     </span>${esc(a.rule_id)}  ${esc(a.rule)}\n` +
+          `<span class="k">event    </span>${esc(a.event)}\n` +
+          `<span class="k">process  </span>${esc(p.exe)} pid=${p.pid} ppid=${p.ppid} uid=${p.uid} euid=${p.euid}\n` +
+          `<span class="k">cmdline  </span>${esc(p.cmdline)}\n` +
+          `<span class="k">lineage  </span>${esc(p.ancestry)}\n` +
+          (c ? `<span class="k">container</span> ${esc(c.id)} ${esc(c.name)} ${esc(c.image)} (${esc(c.runtime)})\n` : '') +
+          `<span class="k">att&amp;ck   </span>${esc((a.mitre || []).join(', '))}`;
+  if (a.chain && a.chain.length) {
+    d += `\n<span class="k">chain</span>` + a.chain.map((s, i) =>
+      `\n  <span class="chain-step">${i === a.chain.length - 1 ? '└─' : '├─'} <b>[${esc(s.step)}]</b> ${esc(s.comm)}(${s.pid}) ${esc(s.event)}</span>`).join('');
+  }
+  return `<div class="alert${fresh ? ' fresh' : ''}" onclick="this.classList.toggle('open')">
+    <div class="top"><span class="t">${esc(t)}</span><span class="sev ${esc(a.severity)}">${esc((a.severity || '').toUpperCase())}</span>
+    <span class="rid">${esc(a.rule_id)}</span><span class="msg">${esc(a.message)}</span></div>
+    <div class="where">${esc(p.name)} pid ${p.pid} · ${where}${a.chain ? ' · <b style="color:var(--accent)">chain of ' + a.chain.length + '</b>' : ''}</div>
+    <div class="detail">${d}</div></div>`;
+}
+function renderFeed() {
+  const shown = alerts.filter(visible).slice(-400).reverse();
+  $('#feed').innerHTML = shown.length ? shown.map(a => alertHTML(a)).join('') :
+    (alerts.length ? '<div class="empty">No alert matches the filter.</div>' : emptyHTML);
+}
+function addAlert(a) {
+  a._text = JSON.stringify(a).toLowerCase();
+  alerts.push(a); if (alerts.length > 2000) alerts.shift();
+  ruleCount[a.rule_id] = (ruleCount[a.rule_id] || 0) + 1;
+  $('#sAlerts').textContent = fmt(alerts.length);
+  if (visible(a)) {
+    const f = $('#feed'); if (f.querySelector('.empty')) f.innerHTML = '';
+    f.insertAdjacentHTML('afterbegin', alertHTML(a, true));
+    while (f.children.length > 400) f.lastChild.remove();
+  }
+  renderBars();
+}
+function renderBars() {
+  const e = Object.entries(ruleCount).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const max = Math.max(1, ...e.map(x => x[1]));
+  $('#ruleBars').innerHTML = e.length ? e.map(([r, n]) =>
+    `<div class="rulebar"><span class="n">${n}</span><span class="mono" style="width:88px">${esc(r)}</span><span class="bar" style="width:${Math.max(4, 150 * n / max)}px"></span></div>`).join('')
+    : '<span class="cat">none yet</span>';
+}
+function log(line) {
+  const l = $('#log'); l.textContent += line + '\n';
+  if (l.textContent.length > 40000) l.textContent = l.textContent.slice(-30000);
+  l.scrollTop = l.scrollHeight;
+}
+
+// --------------------------------------------------------- scenarios
+let scen = [], scenRes = {};
+async function loadScenarios() {
+  try { scen = await api('/api/scenarios'); } catch (e) { $('#scenRows').innerHTML = `<tr><td colspan="6">${esc(e.message)}</td></tr>`; return; }
+  $('#scenRows').innerHTML = scen.map(s => `<tr id="row-${s.id}">
+      <td class="mono">${s.id}</td>
+      <td>${esc(s.name)}<div class="cat">${esc(s.category)} · ${esc((s.mitre || []).join(', '))}</div></td>
+      <td class="cmd" title="${esc(s.run)}">${esc(s.run)}</td>
+      <td>${s.expect.map(r => `<span class="tag" data-r="${esc(r)}">${esc(r)}</span>`).join('')}</td>
+      <td class="res">–</td>
+      <td><button class="runOne" data-id="${s.id}">Run</button></td></tr>`).join('');
+  document.querySelectorAll('.runOne').forEach(b => b.onclick = () => runScen(b.dataset.id));
+  paintScenSummary(); paintButtons();
+}
+async function runScen(id) {
+  try { await api('/api/run/' + id, 'POST'); state.busy = true; paintButtons(); }
+  catch (e) { banner(esc(e.message)); setTimeout(() => banner(''), 4000); }
+}
+$('#btnRunAll').onclick = () => { scenRes = {}; document.querySelectorAll('#scenRows .res').forEach(x => x.textContent = '–'); runScen('all'); };
+function onScenario(ev) {
+  const row = $('#row-' + ev.id); if (!row) return;
+  const cell = row.querySelector('.res');
+  if (ev.state === 'running') { cell.innerHTML = '<span class="res-run">running…</span>'; row.scrollIntoView({block: 'nearest'}); return; }
+  scenRes[ev.id] = ev.detected;
+  const fired = (ev.fired || []).sort();
+  cell.innerHTML = `<span class="${ev.detected ? 'res-yes' : 'res-no'}">${ev.detected ? '✓ detected' : '✗ missed'}</span>` +
+    `<div class="cat">${fired.length ? fired.length + (fired.length === 1 ? ' rule fired' : ' rules fired') : 'no alerts'} · exit ${ev.exit}</div>`;
+  row.querySelectorAll('.tag').forEach(t => t.classList.toggle('hit', fired.includes(t.dataset.r)));
+  paintScenSummary();
+}
+function paintScenSummary() {
+  const done = Object.keys(scenRes).length, hit = Object.values(scenRes).filter(Boolean).length;
+  $('#scenSummary').textContent = done ? `${hit}/${done} detected (${scen.length} scenarios)` : `${scen.length} scenarios`;
+}
+
+// ----------------------------------------------------------- results
+let resultsLoaded = false;
+async function loadResults() {
+  if (resultsLoaded) return;
+  let r;
+  try { r = await api('/api/results'); } catch (e) { $('#results').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  resultsLoaded = true;
+  const sc = r.scenarios?.summary, at = r.atomic?.summary, v1 = r['rules-v1/atomic']?.summary, bn = r.benign, ov = r.overhead,
+        ob = r['overhead-before-batching/overhead'];
+  const pct = x => (100 * x).toFixed(1) + '%';
+  const tile = (v, l) => `<div class="tile"><div class="big">${v}</div><div class="l">${l}</div></div>`;
+  let h = `<p class="note">Recorded runs from <code>eval/results/</code> on kernel ${esc(ov?.kernel || '')}, ${ov?.cpus || '?'} vCPUs.
+    Re-run them with <code>make eval</code> in the lab. Every number is measured; nothing is simulated.</p><div class="grid">`;
+  if (sc) h += tile(`${sc.detected}/${sc.cases}`, 'lab attack scenarios detected');
+  if (at) h += tile(`${at.tests_with_alert}/${at.tests_executed}`, `Atomic Red Team tests alerted (${pct(at.tests_with_alert_rate)})`);
+  if (at) h += tile(`${at.techniques_with_alert}/${at.techniques_executed}`, 'ATT&CK techniques with an alerting test');
+  if (bn) h += tile(bn.summary.alerts, `false positives in ${Math.round(bn.summary.hours * 60)} min of real benign work`);
+  if (bn) h += tile(bn.agent_stats.agent_cpu_percent_of_one_core.toFixed(1) + '%', `agent CPU (1 core), ${Math.round(bn.agent_stats.agent_rss_mb)} MB RSS`);
+  const drops = [sc?.kernel_drops, at?.kernel_drops, v1?.kernel_drops, bn?.summary.kernel_drops,
+    ...(ov?.workloads || []).map(w => w.kernel_drops)].filter(x => x != null);
+  if (drops.length) h += tile(fmt(drops.reduce((a, b) => a + b, 0)), `kernel ring-buffer drops across ${drops.length} recorded runs`);
+  h += '</div>';
+  if (at) {
+    h += `<h2>Atomic Red Team</h2><table><tr><th>Measure</th><th>Current rules</th>${v1 ? '<th>Original 49 rules</th>' : ''}</tr>
+      <tr><td>Tests that raised an alert</td><td><b>${at.tests_with_alert}/${at.tests_executed}</b> (${pct(at.tests_with_alert_rate)})</td>${v1 ? `<td>${v1.tests_with_alert}/${v1.tests_executed} (${pct(v1.tests_with_alert_rate)})</td>` : ''}</tr>
+      <tr><td>Alert carried the test's own technique</td><td>${at.tests_with_matching_technique}</td>${v1 ? `<td>${v1.tests_with_matching_technique}</td>` : ''}</tr>
+      <tr><td>Techniques with an alerting test</td><td>${at.techniques_with_alert}/${at.techniques_executed}</td>${v1 ? `<td>${v1.techniques_with_alert}/${v1.techniques_executed}</td>` : ''}</tr>
+      <tr><td>Skipped (internet, whole-machine, other executor, prerequisites)</td><td>${at.tests_skipped}</td>${v1 ? `<td>${v1.tests_skipped}</td>` : ''}</tr></table>
+      <p class="note">Every Linux sh/bash test from Atomic Red Team commit <code>${esc((at.commit || '').slice(0, 12))}</code>, run unmodified, each in a fresh container.
+      Ten rules were added after seeing which tests were missed, so the original rule set is shown for an honest comparison.</p>`;
+  }
+  if (bn) {
+    h += `<h2>False positives</h2><p class="note">${fmt(bn.summary.events)} kernel events over ${Math.round(bn.summary.hours * 60)} minutes of web traffic,
+      package installs, builds, git, admin commands and container churn. ${bn.summary.alerts} alerts (${bn.summary.alerts_per_hour.toFixed(1)}/hour):
+      ${Object.entries(bn.summary.by_rule || {}).map(([k, v]) => `<code>${esc(k)}</code> × ${v}`).join(', ') || 'none'}.
+      ${Object.keys(bn.summary.by_rule || {}).join() === 'NJ-WEB-001' ? "All of them are the lab web app's own <code>ping</code> feature shelling out, which is what that rule exists to catch." : ''}</p>`;
+  }
+  if (ov) {
+    h += `<h2>CPU overhead (stress-ng storms, median of ${ov.reps} runs)</h2><table><tr><th>Workload</th><th>ops/s off</th><th>ops/s on</th><th>Change</th><th>Events/s</th><th>Agent CPU</th><th>eBPF ns/call</th></tr>` +
+      ov.workloads.map(w => `<tr><td>${esc(w.workload)}</td><td>${fmt(Math.round(w.ops_s_without))}</td><td>${fmt(Math.round(w.ops_s_with))}</td>
+        <td><b>${w.throughput_change_pct > 0 ? '+' : ''}${w.throughput_change_pct.toFixed(1)}%</b></td><td>${fmt(w.events_per_s)}</td>
+        <td>${w.agent_cpu_pct_one_core.toFixed(1)}%</td><td>${w.bpf_ns_per_invocation ?? '–'}</td></tr>`).join('') + '</table>';
+  }
+  if (ov && ob) {
+    const before = Object.fromEntries(ob.programs.map(p => [p.program, p.avg_ns])), after = Object.fromEntries(ov.programs.map(p => [p.program, p.avg_ns]));
+    h += `<h2>Batched ring-buffer wakeups</h2><p class="note">Waking the reader on every event cost an inter-processor interrupt, a VM exit under a hypervisor.
+      Batching wakeups cut the kernel cost of the programs that emit events:</p><table><tr><th>Program</th><th>Before</th><th>After</th><th>Speed-up</th></tr>` +
+      ['handle_fork', 'handle_exit', 'handle_exec', 'exit_connect'].filter(k => before[k] && after[k]).map(k =>
+        `<tr><td class="mono">${k}</td><td>${fmt(Math.round(before[k]))} ns</td><td>${fmt(Math.round(after[k]))} ns</td><td><b>${(before[k] / after[k]).toFixed(1)}×</b></td></tr>`).join('') + '</table>';
+  }
+  if (r.scenarios?.cases) {
+    h += `<h2>Scenario run</h2><table><tr><th>#</th><th>Scenario</th><th>Detected</th><th>Rules fired</th></tr>` +
+      r.scenarios.cases.map(c => `<tr><td class="mono">${c.id}</td><td>${esc(c.name)}</td><td class="${c.detected_expected ? 'res-yes' : 'res-no'}">${c.detected_expected ? '✓' : '✗'}</td>
+        <td>${(c.fired || []).map(f => `<span class="tag ${c.expect.includes(f) ? 'hit' : ''}">${esc(f)}</span>`).join('')}</td></tr>`).join('') + '</table>';
+  }
+  $('#results').innerHTML = h;
+}
+
+// -------------------------------------------------------------- stream
+function connect() {
+  const es = new EventSource('/api/events?t=' + T);
+  es.onmessage = m => {
+    const ev = JSON.parse(m.data);
+    switch (ev.type) {
+      case 'alert': addAlert(ev.alert); break;
+      case 'log': log(ev.line); break;
+      case 'stats': {
+        const s = ev.stats;
+        $('#sEvents').textContent = fmt(s.events); $('#sDrops').textContent = fmt(s.drops);
+        $('#sCpu').textContent = s.agent_cpu_pct + '%'; break;
+      }
+      case 'agent': state.agent = ev.running; if (ev.msg) log(ev.msg); paintButtons(); refreshStatus(); break;
+      case 'lab': log(`lab ${ev.op}: ${ev.ok ? 'ok' : 'failed'}`); $('#btnLab').disabled = false; refreshStatus(); break;
+      case 'scenario': onScenario(ev); if (ev.state === 'running') log('▶ ' + ev.id + '  $ ' + ev.cmd); break;
+      case 'idle': state.busy = false; paintButtons(); break;
+    }
+  };
+  es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+}
+
+connect();
+refreshStatus();
+loadScenarios();
+setInterval(() => api('/api/heartbeat', 'POST').catch(() => {}), 5000);
+setInterval(refreshStatus, 15000);
+</script>
+</body>
+</html>

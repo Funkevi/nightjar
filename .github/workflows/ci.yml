@@ -20,6 +20,15 @@ jobs:
         run: go test ./...
       - name: Lint rules
         run: ./bin/nightjar lint -rules rules
+      - name: Desktop console (Windows exe and Linux binary)
+        run: |
+          GOOS=windows GOARCH=amd64 go vet ./cmd/nightjar-console
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o dist/nightjar-console.exe ./cmd/nightjar-console
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o dist/nightjar-console-linux-amd64 ./cmd/nightjar-console
+      - uses: actions/upload-artifact@v5
+        with:
+          name: nightjar-console
+          path: dist/
 
   bpf:
     runs-on: ubuntu-24.04

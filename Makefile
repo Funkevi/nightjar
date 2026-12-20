@@ -3,7 +3,7 @@ GO      ?= go
 BIN     := bin/nightjar
 VMLINUX := bpf/vmlinux.h
 
-.PHONY: all build generate vmlinux test lint clean run lab-up lab-down eval eval-scenarios eval-atomic eval-benign eval-overhead demo record
+.PHONY: all build generate vmlinux test lint clean run lab-up lab-down eval eval-scenarios eval-atomic eval-benign eval-overhead demo record console
 
 all: build
 
@@ -25,6 +25,12 @@ lint: build
 
 run: build
 	sudo ./$(BIN) run -rules rules -alerts alerts.jsonl
+
+# Desktop console: a Windows exe that drives the agent in WSL2, and the same
+# program for Linux. Both are pure Go and cross-compile from anywhere.
+console:
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build -trimpath -ldflags "-s -w -H=windowsgui" -o dist/nightjar-console.exe ./cmd/nightjar-console
+	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "-s -w" -o dist/nightjar-console-linux-amd64 ./cmd/nightjar-console
 
 lab-up:
 	docker compose -f lab/docker-compose.yml up -d --build
@@ -53,4 +59,4 @@ record: build
 	sudo bash demo/record.sh
 
 clean:
-	rm -rf bin
+	rm -rf bin dist
