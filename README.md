@@ -492,7 +492,8 @@ agent directly.
 make console        # dist/nightjar-console.exe (Windows) and dist/nightjar-console-linux-amd64
 ```
 
-CI builds both on every push; download them from the run's `nightjar-console` artifact. Double-click the `.exe`: it
+Download `nightjar-console.exe` from the [latest release](https://github.com/Funkevi/nightjar/releases/latest) (CI also builds it on
+every push, as the `nightjar-console` artifact). Double-click the `.exe`: it
 opens in an Edge app window (or the default browser), and closing the window stops the agent. It expects the WSL
 distro set up by [`lab/setup-wsl.sh`](lab/setup-wsl.sh). Use `-distro NAME -repo /path/in/linux` for a different
 distro or checkout. The dashboard is served only on 127.0.0.1, and every API call must carry a random per-session
